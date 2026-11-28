@@ -49,6 +49,10 @@ end
 --[[ Events ]]--
 
 function Group:OnSizeChanged()
+	if self.fitting then
+		return
+	end
+
 	if self.limit ~= self:GetLimit() then
 		self:Layout()
 	elseif self:CanLayout() then
@@ -134,11 +138,24 @@ function Group:Layout(force)
 		return
 	end
 
-	local w, h, x, y = 0, 0, 0, 0
+	local resizing, wrap = self:GetResizing(), self:GetWrap()
+	local w, h, x, y, count = 0, 0, 0, 0, 0
+	local centered
+
 	local function breakLine()
+		if centered then
+			for i, entry in ipairs(centered) do
+				local a,b = self:Orient(entry.x, entry.y + (h - entry.height) / 2)
+				entry.child:ClearAllPoints()
+				entry.child:SetPoint('TOPLEFT', a, -b)
+			end
+
+			centered = nil
+		end
+
 		y = y + h
 		w = max(w, x)
-		h, x = 0, 0
+		h, x, count = 0, 0, 0
 	end
 
 	for i, child in self:IterateChildren() do
@@ -147,8 +164,8 @@ function Group:Layout(force)
 			local bottom, right = child.bottom or 0, child.right or 0
 			local width, height = child:GetSize()
 
-			if child.centered then
-				if self:GetResizing() == 'HORIZONTAL' then
+			if child.centered and resizing ~= 'BOTH' then
+				if resizing == 'HORIZONTAL' then
 					top = (self:GetHeight() - child:GetHeight()) / 2
 				else
 					left = (self:GetWidth() - child:GetWidth()) / 2
@@ -158,26 +175,38 @@ function Group:Layout(force)
 			width, height = self:Orient(width + left + right, height + top + bottom)
 			top, left = self:Orient(top, left)
 
-			if self.limit and (x + width) > self.limit then
-	 			breakLine()
-	 		end
+			if (wrap and count >= wrap) or (not wrap and self.limit and x + width > self.limit) then
+				breakLine()
+			end
 
-			local a,b = self:Orient(x + left, y + top)
-			child:ClearAllPoints()
-			child:SetPoint('TOPLEFT', a, -b)
+			if child.centered and resizing == 'BOTH' then
+				centered = centered or {}
+				tinsert(centered, {child = child, x = x + left, y = y + top, height = height})
+			else
+				local a,b = self:Orient(x + left, y + top)
+				child:ClearAllPoints()
+				child:SetPoint('TOPLEFT', a, -b)
+			end
 
 			h = max(h, height)
 			x = x + width
+			count = count + 1
 		else
 			breakLine()
 		end
 	end
 
-	x, y = self:Orient(max(x, w), y + h)
-	if self:GetResizing() == 'HORIZONTAL' then
+	breakLine()
+	x, y = self:Orient(w, y)
+	if resizing == 'BOTH' then
+		self.fitting = true
+		self:GetContent():SetSize(x, y)
+		self.fitting = nil
+		self:FireCalls('OnResize')
+	elseif resizing == 'HORIZONTAL' then
 		self:GetContent():SetSize(x, max(y, self:GetHeight()))
 		self:FireCalls('OnResize')
-	elseif self:GetResizing() == 'VERTICAL' then
+	elseif resizing == 'VERTICAL' then
 		self:GetContent():SetSize(max(x, self:GetWidth()), y)
 		self:FireCalls('OnResize')
 	end
@@ -219,7 +248,21 @@ function Group:GetResizing()
 end
 
 function Group:GetLimit()
-	return self:GetResizing() ~= self:GetOrientation() and self:Orient(self:GetSize())
+	local resizing = self:GetResizing()
+	return resizing ~= 'BOTH' and resizing ~= self:GetOrientation() and self:Orient(self:GetSize())
+end
+
+
+--[[ Wrapping ]]--
+
+function Group:SetWrap(count)
+	assert(count == nil or (type(count) == 'number' and count >= 1 and count < math.huge and count % 1 == 0), 'Bad argument #1 to `:SetWrap` (positive integer or nil expected)')
+	self.wrap = count
+	self:Layout()
+end
+
+function Group:GetWrap()
+	return self.wrap
 end
 
 

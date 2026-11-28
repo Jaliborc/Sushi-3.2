@@ -109,14 +109,11 @@ function Popup:Construct()
 	f:SetScript('OnKeyDown', f.OnKeyDown)
 	f:EnableMouse(true)
 
-	local money = CreateFrame('Frame', tostring(f)..'MoneyInput', f, 'MoneyInputFrameTemplate')
-	money.top, money.bottom, money.centered = 0, 6, true
-
 	local icon = f:CreateTexture()
 	icon:SetPoint('LEFT', 22,0)
 	icon:SetSize(40,40)
 
-	f.MoneyInput, f.Icon = money, icon
+	f.Icon = icon
 	return f
 end
 
@@ -176,8 +173,8 @@ function Popup:Populate()
 	end
 
 	if self.moneyInput then
-		self:Add(self.MoneyInput):Show()
-		MoneyInputFrame_SetCopper(self.MoneyInput, tonumber(self.money) or 0)
+		self.moneyEdit = self:Add('MoneyEdit', tonumber(self.money) or 0):SetKeys {centered = true}
+			:SetCall('OnInput', function() self:Accept() end)
 	end
 
 	if self.button1 or self.button2 then
@@ -199,7 +196,7 @@ end
 
 function Popup:Accept()
 	self.edit = self.textInput and self.textInput:GetText()
-	self.money = self.moneyInput and MoneyInputFrame_GetCopper(self.MoneyInput) or self.money
+	self.money = self.moneyEdit and self.moneyEdit:GetInput() or self.money
 	self:FireCalls('OnAccept', self.edit or self.money)
 	self:Release()
 end
@@ -214,7 +211,6 @@ function Popup:Release(reason)
 			self:FireCalls('OnCancel', reason)
 		end
 
-		self.MoneyInput:Hide()
 		self:Super(Popup):Release()
 		self:Organize()
 		self:Hide()

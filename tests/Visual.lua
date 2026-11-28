@@ -27,8 +27,11 @@ redButton:SetPoint('LEFT', helpButton, 'RIGHT', 5, 0)
 redButton:SetCall('OnClick', function()
 	Sushi.Popup {text = 'This Popup has an alert.', button1 = OKAY, whileDead = 1, showAlert = 1, exclusive = 1}
 	Sushi.Popup {
-		id = 'Unit Test', text = 'This has money.', button1 = OKAY, whileDead = 1,
-		hasEditBox = 1, editBoxWidth = 260, editBoxText = 'With an editbox'
+		id = 'Unit Test', text = 'This has money.', button1 = OKAY, button2 = CANCEL, whileDead = 1,
+		moneyInput = 123456,
+		OnAccept = function(_, value)
+			print('Money popup accepted ' .. value .. ' copper')
+		end
 	}
 end)
 

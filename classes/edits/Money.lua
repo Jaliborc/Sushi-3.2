@@ -64,11 +64,11 @@ function MoneyEdit:CreateBox(coin, symbol, previous)
 	icon:SetSize(14, 14)
 	icon:SetPoint('LEFT', box, 'RIGHT', 2, 0)
 
-	local symbol = box:CreateFontString(nil, 'OVERLAY', 'GameFontHighlightSmall')
-	symbol:SetPoint('CENTER', icon)
-	symbol:SetText(symbol)
+	local label = box:CreateFontString(nil, 'OVERLAY', 'GameFontHighlightSmall')
+	label:SetPoint('CENTER', icon)
+	label:SetText(symbol)
 
-	box.Symbol = symbol
+	box.Symbol = label
 	box.Icon = icon
 	return box
 end
@@ -92,12 +92,16 @@ end
 
 function MoneyEdit:OnEvent(_, name)
 	if name and name:lower() == 'colorblindmode' then
-		local enabled = GetCVarBool('colorblindMode')
+		self:UpdateSymbols()
+	end
+end
 
-		for _, box in ipairs({self.Gold, self.Silver, self.Copper}) do
-			box.Icon:SetShown(not enabled)
-			box.Symbol:SetShown(enabled)
-		end
+function MoneyEdit:UpdateSymbols()
+	local enabled = GetCVarBool('colorblindMode')
+
+	for _, box in ipairs({self.Gold, self.Silver, self.Copper}) do
+		box.Icon:SetShown(not enabled)
+		box.Symbol:SetShown(enabled)
 	end
 end
 

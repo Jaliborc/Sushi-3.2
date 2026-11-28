@@ -173,8 +173,8 @@ function Popup:Populate()
 	end
 
 	if self.moneyInput then
-		self.moneyEdit = self:Add('MoneyEdit', tonumber(self.money) or 0):SetKeys {centered = true}
-			:SetCall('OnInput', function() self:Accept() end)
+		self.moneyEdit = self:Add('MoneyEdit', tonumber(self.money) or 0):SetKeys{centered = true}
+																		 :SetCall('OnInput', function() self:Accept() end)
 	end
 
 	if self.button1 or self.button2 then
@@ -196,7 +196,7 @@ end
 
 function Popup:Accept()
 	self.edit = self.textInput and self.textInput:GetText()
-	self.money = self.moneyEdit and self.moneyEdit:GetInput() or self.money
+	self.money = self.moneyEdit and self.moneyEdit:GetCopper() or self.money
 	self:FireCalls('OnAccept', self.edit or self.money)
 	self:Release()
 end
@@ -241,6 +241,5 @@ end
 
 --[[ Properties ]]--
 
-Popup.paddingTop, Popup.paddingBottom = 10,10
 Popup.Active = Popup.Active or {}
 Popup.Size, Popup.Max = 420, 6

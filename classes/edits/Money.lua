@@ -32,8 +32,7 @@ function MoneyEdit:Construct()
 	gold.Next, silver.Next, copper.Next = silver, copper, gold
 	gold.Previous, silver.Previous, copper.Previous = copper, gold, silver
 	f.Gold, f.Silver, f.Copper = gold, silver, copper
-	
-	f:SetScript('OnShow', f.UpdateSymbols)
+
 	f:SetScript('OnEvent', f.OnEvent)
 	f:OnEvent(nil, 'colorblindmode')
 	f:RegisterEvent('CVAR_UPDATE')
@@ -41,7 +40,7 @@ function MoneyEdit:Construct()
 	return f
 end
 
-function MoneyEdit:CreateBox(coin, symbol, previous)
+function MoneyEdit:CreateBox(coin, suffix, previous)
 	local box = CreateFrame('EditBox', nil, self, 'InputBoxTemplate')
 	box:SetScript('OnEscapePressed', function(box) self:OnEscapePressed(box) end)
 	box:SetScript('OnEnterPressed', function(box) self:OnEnterPressed(box) end)
@@ -64,11 +63,11 @@ function MoneyEdit:CreateBox(coin, symbol, previous)
 	icon:SetSize(14, 14)
 	icon:SetPoint('LEFT', box, 'RIGHT', 2, 0)
 
-	local label = box:CreateFontString(nil, 'OVERLAY', 'GameFontHighlightSmall')
-	label:SetPoint('CENTER', icon)
-	label:SetText(symbol)
+	local symbol = box:CreateFontString(nil, 'OVERLAY', 'GameFontHighlightSmall')
+	symbol:SetPoint('CENTER', icon)
+	symbol:SetText(suffix)
 
-	box.Symbol = label
+	box.Symbol = symbol
 	box.Icon = icon
 	return box
 end
@@ -92,16 +91,11 @@ end
 
 function MoneyEdit:OnEvent(_, name)
 	if name and name:lower() == 'colorblindmode' then
-		self:UpdateSymbols()
-	end
-end
-
-function MoneyEdit:UpdateSymbols()
-	local enabled = GetCVarBool('colorblindMode')
-
-	for _, box in ipairs({self.Gold, self.Silver, self.Copper}) do
-		box.Icon:SetShown(not enabled)
-		box.Symbol:SetShown(enabled)
+		local enabled = GetCVarBool('colorblindMode')
+		for _, box in ipairs{self.Gold, self.Silver, self.Copper} do
+			box.Icon:SetShown(not enabled)
+			box.Symbol:SetShown(enabled)
+		end
 	end
 end
 
@@ -130,20 +124,16 @@ end
 --[[ API ]]--
 
 function MoneyEdit:SetValue(value)
-	self.value = max(0, floor(value or 0))
+	value = max(0, floor(value or 0))
 
 	if not self:HasFocus() then
-		self.Gold:SetNumber(floor(self.value / 10000))
-		self.Silver:SetNumber(floor(self.value / 100) % 100)
-		self.Copper:SetNumber(self.value % 100)
+		self.Gold:SetNumber(floor(value / 10000))
+		self.Silver:SetNumber(floor(value / 100) % 100)
+		self.Copper:SetNumber(value % 100)
 	end
 end
 
 function MoneyEdit:GetValue()
-	return self.value
-end
-
-function MoneyEdit:GetInput()
 	return self.Gold:GetNumber() * 10000 + self.Silver:GetNumber() * 100 + self.Copper:GetNumber()
 end
 

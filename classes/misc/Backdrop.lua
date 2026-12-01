@@ -18,7 +18,7 @@ along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
 local Lib = LibStub('Sushi-3.3')
-local Backdrop = Lib.Callable:NewSushi('Backdrop', 1, 'Frame')
+local Backdrop = Lib.Tipped:NewSushi('Backdrop', 1, 'Frame')
 if not Backdrop then return end
 
 

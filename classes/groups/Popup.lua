@@ -45,7 +45,7 @@ else
     Go2Browser = 'Copy this url into your browser'
 end
 
-local function lastPopup()
+function Popup:GetLastNativePopup()
 	if StaticPopup_DisplayedFrames then
 		return StaticPopup_DisplayedFrames[#StaticPopup_DisplayedFrames]
 	end
@@ -80,7 +80,7 @@ end
 
 function Popup:Organize()
 	for i, f in self:IterateActive() do
-		local anchor = i == 1 and lastPopup() or self.Active[i-1]
+		local anchor = i == 1 and self:GetLastNativePopup() or self.Active[i-1]
 		if anchor then
 			f:SetPoint('TOP', anchor, 'BOTTOM', 0, -15)
 		else
@@ -139,7 +139,7 @@ function Popup:New(input)
 	end
 
 	local f = self:Super(Popup):New(UIParent)
-	f.id, f.edit, f.money, f.sound = id, info.editBox, info.moneyInput or info.money, info.close
+	f.id, f.edit, f.money, f.item, f.sound = id, info.editBox, info.moneyInput or info.money, info.item, info.close
 	f.button1, f.button2, f.moneyInput, f.hideOnEscape = info.button1, info.button2, info.moneyInput, f.hideOnEscape
 	f.text = (info.text or '') .. (not f.moneyInput and f.money and ('|n'..GetMoneyString(f.money, true)) or '')
 	f:SetBackdrop{template = 'DialogBorderDarkTemplate', padding = {top = 10, bottom = 10}}
@@ -167,6 +167,10 @@ function Popup:Populate()
 		self:Add('Header', self.text, GameFontHighlightLeft):SetJustifyH('CENTER')
 	end
 
+	if self.item then
+		self:AddItem(self.item)
+	end
+
 	if self.edit then
 		self.textInput = self:Add('BoxEdit', nil, self.edit):SetWidth(240):SetKeys{centered = true, top = -6, left = -3, right = -3, bottom = -3}
 															:SetCall('OnInput', function() self:Accept() end)
@@ -191,6 +195,32 @@ function Popup:Populate()
 		buttons.centered, buttons.top = true, 2
 		buttons:SetWidth(136 * ((self.button1 and 1 or 0) + (self.button2 and 1 or 0)))
 		buttons:SetOrientation('HORIZONTAL')
+	end
+end
+
+function Popup:AddItem(item)
+	local id, _, _, _, texture = (GetItemInfoInstant or C_Item.GetItemInfoInstant)(item)
+	local canvas = self:Add('Canvas', nil, 160, 40)
+	canvas.centered = true
+	canvas:Texture([[Interface\QuestFrame\UI-QuestItemNameFrame]], 29, -10, 140, 60)
+	canvas:SetCall('OnEnter', function()
+		GameTooltip:SetOwner(canvas, 'ANCHOR_BOTTOMRIGHT')
+		GameTooltip:SetHyperlink(select(2, (GetItemInfo or C_Item.GetItemInfo(item))))
+	end)
+
+	local label = canvas:Text(RETRIEVING_ITEM_INFO, 46, 0, GameFontHighlight, 112, 40, 'LEFT')
+	local icon = canvas:Texture(texture or 134400, 0, 1, 37, 37)
+
+	if id then
+		Item:CreateFromItemID(id):ContinueOnItemLoad(function()
+			if not released then
+				local name, _, quality, _, _, _, _, _, _, texture = (GetItemInfo or C_Item.GetItemInfo)(item)
+				if name then
+					label:SetText(ITEM_QUALITY_COLORS[quality].hex .. name .. '|r')
+					icon:SetTexture(texture)
+				end
+			end
+		end)
 	end
 end
 

@@ -18,7 +18,7 @@ along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
 local Lib = LibStub('Sushi-3.3')
-local Group = Lib.Backdrop:NewSushi('Group', 1, 'Frame')
+local Group = Lib.Backdrop:NewSushi('Group', 2, 'Frame')
 if not Group then return end
 
 
@@ -145,7 +145,9 @@ function Group:Layout(force)
 	end
 
 	for i, child in self:IterateChildren() do
-		if child ~= self.Break then
+		if child == self.Break then
+			breakLine()
+		elseif not child.absolute then
 			local top, left = child.top or 0, child.left or 0
 			local bottom, right = child.bottom or 0, child.right or 0
 			local width, height = child:GetSize()
@@ -172,8 +174,6 @@ function Group:Layout(force)
 			h = max(h, height)
 			x = x + width
 			count = count + 1
-		else
-			breakLine()
 		end
 	end
 

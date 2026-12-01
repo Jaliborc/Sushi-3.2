@@ -26,7 +26,6 @@ if not CardCheck then return end
 
 function CardCheck:Construct()
 	local b = self:Super(CardCheck):Construct()
-
 	local light = b:CreateTexture(nil, 'BACKGROUND')
 	light:SetColorTexture(1,1,1,1)
 	light:SetGradient('HORIZONTAL', CreateColor(1, 0.82, 0, 0.16), CreateColor(1, 0.82, 0, 0))
@@ -36,11 +35,10 @@ function CardCheck:Construct()
 	return b
 end
 
-function CardCheck:CreateIndicator()
-	local check = self.Check or Lib.Check(self, '')
+function CardCheck:ConstructIndicator()
+	local check = Lib.Check(self, '')
 	check:EnableMouse(false)
 	check:SetSize(26, 26)
-	self.Check = check
 	return check
 end
 
@@ -51,17 +49,11 @@ function CardCheck:New(parent, title, text, art, orientation, checked)
 end
 
 
-function CardCheck:OnClick(mouse)
-	self:SetChecked(self:GetChecked())
-	self:Super(CardCheck):OnClick(mouse)
-end
-
-
 --[[ API ]]--
 
 function CardCheck:SetChecked(checked)
 	self:Super(CardCheck):SetChecked(checked)
-	self.Check:SetChecked(checked)
+	self.Indicator:SetChecked(checked)
 	self:UpdateState()
 end
 
@@ -71,9 +63,9 @@ function CardCheck:UpdateState()
 
 	self.Title:SetTextColor(checked and 1 or .7, checked and .82 or .7, checked and 0 or .7)
 	self.Art:SetDesaturation(checked and 0 or 1)
-	self.Check:SetShown(checked)
 	self.Light:SetShown(checked)
-	self.Check:SetAlpha(alpha)
+	self.Indicator:SetShown(checked)
+	self.Indicator:SetAlpha(alpha)
 	self.Title:SetAlpha(alpha)
 	self.Text:SetAlpha(alpha)
 end

@@ -41,25 +41,25 @@ function Card:Construct()
 	text:SetJustifyV('TOP')
 
 	b.Wash, b.Art, b.Title, b.Text = wash, art, title, text
-	b:SetScript('OnSizeChanged', b.Layout)
+	b.Indicator = b:ConstructIndicator()
+
 	b:SetScript('OnDisable', b.UpdateState)
 	b:SetScript('OnEnable', b.UpdateState)
+	b:SetScript('OnSizeChanged', b.Layout)
 	b:SetFontString(title)
 	return b
 end
 
-function Card:CreateIndicator()
+function Card:ConstructIndicator()
 	local anchor = CreateFrame('Frame', nil, self)
-	anchor:SetSize(26, 26)
 	anchor:EnableMouse(false)
+	anchor:SetSize(26, 26)
 
-	local path = 'Interface/Glues/Common/Glue-RightArrow-Button-'
-	self:SetNormalTexture(path .. 'Up')
-	self:SetPushedTexture(path .. 'Down')
-	self:SetHighlightTexture(path .. 'Highlight', 'ADD')
+	self:SetNormalTexture('Interface/Glues/Common/Glue-RightArrow-Button-Up')
+	self:SetPushedTexture('Interface/Glues/Common/Glue-RightArrow-Button-Down')
+	self:SetHighlightTexture('Interface/Glues/Common/Glue-RightArrow-Button-Highlight', 'ADD')
 
-	for _, texture in ipairs({self:GetNormalTexture(), self:GetPushedTexture(), self:GetHighlightTexture()}) do
-		texture:ClearAllPoints()
+	for _, texture in ipairs{self:GetNormalTexture(), self:GetPushedTexture(), self:GetHighlightTexture()} do
 		texture:SetAllPoints(anchor)
 	end
 	return anchor
@@ -68,12 +68,12 @@ end
 function Card:New(parent, title, text, art, orientation)
 	local b = self:Super(Card):New(parent)
 	b.Wash:Hide()
+	b:UpdateState()
 	b:SetOrientation(orientation)
 	b:SetWidth(b.orientation == 'VERTICAL' and 160 or 320)
 	b:SetText(title or '')
 	b:SetDescription(text)
 	b:SetArt(art)
-	b:Enable()
 	return b
 end
 
@@ -91,6 +91,7 @@ function Card:OnLeave()
 	self.Wash:Hide()
 	self:UpdateState()
 end
+
 
 --[[ API ]]--
 
@@ -139,9 +140,7 @@ end
 function Card:Layout()
 	local width = self:GetWidth()
 	local artWidth, artHeight = self.Art:GetSize()
-	self.Indicator = self.Indicator or self:CreateIndicator()
 	local indicatorWidth, indicatorHeight = self.Indicator:GetSize()
-	self.Indicator:ClearAllPoints()
 	local isVertical = self:GetOrientation() == 'VERTICAL'
 	local words = width - 24
 	if not isVertical then
@@ -154,6 +153,7 @@ function Card:Layout()
 	self.Text:SetPoint('TOPLEFT', self.Title, 'BOTTOMLEFT', 0, -3)
 	self.Text:SetWidth(max(40, words))
 
+	self.Indicator:ClearAllPoints()
 	self.Title:ClearAllPoints()
 	self.Art:ClearAllPoints()
 
@@ -173,7 +173,6 @@ function Card:Layout()
 	end
 
 	self:SetHeight(floor(height + 17))
-	self:FireCalls('OnResize')
 end
 
 

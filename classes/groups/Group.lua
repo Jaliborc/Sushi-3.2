@@ -50,10 +50,7 @@ end
 
 function Group:OnSizeChanged()
 	if self:CanLayout() then
-		self:FireCalls('OnResize')
-		if self.limit ~= self:GetLimit() then
-			self:Layout()
-		end
+		self:Layout()
 	end
 end
 
@@ -92,7 +89,6 @@ function Group:Add(object, ...)
 
 	if object.SetCall then
 		object:SetCall('OnUpdate', function() self:Update(); self:FireCalls('OnUpdate') end)
-		object:SetCall('OnResize', function() self:Layout() end)
 	end
 
 	tinsert(self.Children, object)

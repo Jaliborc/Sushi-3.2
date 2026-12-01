@@ -18,7 +18,7 @@ along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
 local Lib = LibStub('Sushi-3.3')
-local Card = Lib.Clickable:NewSushi('Card', 1, 'Button')
+local Card = Lib.Clickable:NewSushi('Card', 2, 'Button')
 if not Card then return end
 
 
@@ -46,6 +46,23 @@ function Card:Construct()
 	b:SetScript('OnEnable', b.UpdateState)
 	b:SetFontString(title)
 	return b
+end
+
+function Card:CreateIndicator()
+	local anchor = CreateFrame('Frame', nil, self)
+	anchor:SetSize(26, 26)
+	anchor:EnableMouse(false)
+
+	local path = 'Interface/Glues/Common/Glue-RightArrow-Button-'
+	self:SetNormalTexture(path .. 'Up')
+	self:SetPushedTexture(path .. 'Down')
+	self:SetHighlightTexture(path .. 'Highlight', 'ADD')
+
+	for _, texture in ipairs({self:GetNormalTexture(), self:GetPushedTexture(), self:GetHighlightTexture()}) do
+		texture:ClearAllPoints()
+		texture:SetAllPoints(anchor)
+	end
+	return anchor
 end
 
 function Card:New(parent, title, text, art, orientation)
@@ -122,15 +139,13 @@ end
 function Card:Layout()
 	local width = self:GetWidth()
 	local artWidth, artHeight = self.Art:GetSize()
-	local checkWidth, checkHeight = 0, 0
-	if self.Check then
-		checkWidth, checkHeight = self.Check:GetSize()
-		self.Check:ClearAllPoints()
-	end
+	self.Indicator = self.Indicator or self:CreateIndicator()
+	local indicatorWidth, indicatorHeight = self.Indicator:GetSize()
+	self.Indicator:ClearAllPoints()
 	local isVertical = self:GetOrientation() == 'VERTICAL'
 	local words = width - 24
 	if not isVertical then
-		words = words - artWidth - 14 * 2 - checkWidth
+		words = words - artWidth - 14 * 2 - indicatorWidth
 	end
 
 	self.Title:SetWidth(max(40, words))
@@ -144,16 +159,16 @@ function Card:Layout()
 
 	local textHeight = self.Title:GetStringHeight() + 3 + self.Text:GetStringHeight()
 	local height = isVertical and
-	               artHeight + textHeight + checkHeight + 14 or
-				   math.max(artHeight, textHeight, checkHeight)
+	               artHeight + textHeight + indicatorHeight + 14 or
+				   math.max(artHeight, textHeight, indicatorHeight)
 
 	if isVertical then
 		self.Title:SetPoint('TOP', self.Art, 'BOTTOM', 0, -14)
-		if self.Check then self.Check:SetPoint('BOTTOM', 0, 6) end
+		self.Indicator:SetPoint('BOTTOM', 0, 6)
 		self.Art:SetPoint('TOP', 0, -8)
 	else
 		self.Title:SetPoint('TOPLEFT', artWidth + 26, -floor((height - textHeight) / 2 + 8))
-		if self.Check then self.Check:SetPoint('RIGHT', -12, 0) end
+		self.Indicator:SetPoint('RIGHT', -12, 0)
 		self.Art:SetPoint('LEFT', 12, 0)
 	end
 

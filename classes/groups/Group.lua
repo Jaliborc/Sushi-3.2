@@ -18,7 +18,7 @@ along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
 local Lib = LibStub('Sushi-3.3')
-local Group = Lib.Backdrop:NewSushi('Group', 2, 'Frame')
+local Group = Lib.Backdrop:NewSushi('Group', 3, 'Frame')
 if not Group then return end
 
 
@@ -125,11 +125,14 @@ end
 --[[ Layout ]]--
 
 function Group:Layout(force)
+	if self.layingOut then return end
 	if self:CanLayout() or force then
 		self.limit = self:GetLimit()
 	else
 		return
 	end
+
+	self.layingOut = true
 
 	local resizing, wrap = self:GetResizing(), self:GetWrap()
 	local w, h, x, y, count = 0, 0, 0, 0, 0
@@ -141,6 +144,10 @@ function Group:Layout(force)
 	end
 
 	for i, child in self:IterateChildren() do
+		if child.relativeWidth or child.relativeHeight then
+			child:UpdateSize()
+		end
+
 		if child == self.Break then
 			breakLine()
 		elseif not child.absolute then
@@ -174,13 +181,30 @@ function Group:Layout(force)
 	end
 
 	x, y = self:Orient(max(x, w), y + h)
-	if resizing == 'BOTH' then
-		self:GetContent():SetSize(x, y)
-	elseif resizing == 'HORIZONTAL' then
-		self:GetContent():SetSize(x, max(y, self:GetHeight()))
-	elseif resizing == 'VERTICAL' then
-		self:GetContent():SetSize(max(x, self:GetWidth()), y)
+	local content = self:GetContent()
+	if resizing == 'BOTH' or resizing == 'HORIZONTAL' or resizing == 'VERTICAL' then
+		if resizing == 'VERTICAL' then
+			x = max(x, self:GetWidth())
+		elseif resizing == 'HORIZONTAL' then
+			y = max(y, self:GetHeight())
+		end
+
+		local width, height = content:GetSize()
+		if content == self then
+			if self.relativeWidth then x = width end
+			if self.relativeHeight then y = height end
+		end
+
+		if x ~= width or y ~= height then
+			UIParent.SetSize(content, x, y)
+			for _, child in self:IterateChildren() do
+				if child.relativeWidth or child.relativeHeight then
+					child:UpdateSize()
+				end
+			end
+		end
 	end
+	self.layingOut = nil
 end
 
 function Group:CanLayout()

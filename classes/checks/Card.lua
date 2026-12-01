@@ -27,16 +27,19 @@ if not CardCheck then return end
 function CardCheck:Construct()
 	local b = self:Super(CardCheck):Construct()
 
-	local light = b:CreateRect(b, 'BACKGROUND', 1, 1, 1, 1)
+	local light = b:CreateTexture(nil, 'BACKGROUND')
+	light:SetColorTexture(1,1,1,1)
 	light:SetGradient('HORIZONTAL', CreateColor(1, 0.82, 0, 0.16), CreateColor(1, 0.82, 0, 0))
 	light:SetAllPoints(b)
 
-	local wash = b:CreateRect(b, 'BACKGROUND', 1, 1, 1, 0.06)
+	local wash = b:CreateTexture(nil, 'BACKGROUND')
+	wash:SetColorTexture(1,1,1, 0.06)
 	wash:SetAllPoints(b)
 	wash:Hide()
 
 	local art = Lib.Canvas(b)
 	art:SetBackdrop(b.ArtBackdrop)
+	art:EnableMouse(false)
 
 	local check = Lib.Check(b, '')
 	check:SetSize(26, 26)
@@ -56,12 +59,6 @@ function CardCheck:Construct()
 	b:SetScript('OnDisable', b.UpdateState)
 	b:SetScript('OnEnable', b.UpdateState)
 	return b
-end
-
-function CardCheck:CreateRect(parent, layer, r, g, b, a)
-	local texture = parent:CreateTexture(nil, layer)
-	texture:SetColorTexture(r, g, b, a or 1)
-	return texture
 end
 
 function CardCheck:New(parent, title, text, art, checked, orientation)

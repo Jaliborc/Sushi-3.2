@@ -45,23 +45,6 @@ else
     Go2Browser = 'Copy this url into your browser'
 end
 
-function Popup:GetLastNativePopup()
-	if StaticPopup_DisplayedFrames then
-		return StaticPopup_DisplayedFrames[#StaticPopup_DisplayedFrames]
-	end
-
-	local i = 0
-	while true do --> thanks blizz, very simple and efficient, great change making everything local
-		local k = i+1
-		local frame = _G['StaticPopup'..k]
-		if not frame or not frame:IsShown() then
-			return _G['StaticPopup'..i]
-		end
-
-		i = k
-	end
-end
-
 
 --[[ Manage ]]--
 
@@ -80,7 +63,7 @@ end
 
 function Popup:Organize()
 	for i, f in self:IterateActive() do
-		local anchor = i == 1 and self:GetLastNativePopup() or self.Active[i-1]
+		local anchor = i == 1 and self:LastNative() or self.Active[i-1]
 		if anchor then
 			f:SetPoint('TOP', anchor, 'BOTTOM', 0, -15)
 		else
@@ -99,6 +82,23 @@ end
 
 function Popup:IterateActive()
 	return ipairs(self.Active)
+end
+
+function Popup:LastNative()
+	if StaticPopup_DisplayedFrames then
+		return StaticPopup_DisplayedFrames[#StaticPopup_DisplayedFrames]
+	end
+
+	local i = 0
+	while true do --> thanks blizz, very simple and efficient, great change making everything local
+		local k = i+1
+		local frame = _G['StaticPopup'..k]
+		if not frame or not frame:IsShown() then
+			return _G['StaticPopup'..i]
+		end
+
+		i = k
+	end
 end
 
 

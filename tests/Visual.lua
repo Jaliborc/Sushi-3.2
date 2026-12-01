@@ -205,13 +205,10 @@ Sushi.ScrollingOptions(Panel, 'Scrolling Options'):SetChildren(function(group)
 		print('Demo slider is now ' .. tostring(value))
 	end)
 
-	group:Add('Header', 'Horizontal Card Checks', 'GameFontNormalLarge'):SetKeys {top = 30, bottom = 20}
+	group:Add('Header', 'Horizontal Cards', 'GameFontNormalLarge'):SetKeys {top = 30, bottom = 20}
 	
 	for i, card in ipairs(cards) do
-		group:Add('CardCheck', card[1], card[2], card[3], card[4], 'HORIZONTAL')
-		     :SetCall('OnInput', function(_, value)
-		     	card[4] = value
-		     end)
+		group:Add('Card', card[1], card[2], card[3], 'HORIZONTAL')
 	end
 
 	group:Add('Header', 'Vertical Card Checks', 'GameFontNormalLarge'):SetKeys {top = 30, bottom = 20}
@@ -222,7 +219,7 @@ Sushi.ScrollingOptions(Panel, 'Scrolling Options'):SetChildren(function(group)
 	set:SetFlow('HORIZONTAL', 'HORIZONTAL')
 	set:SetChildren(function(set)
 		for i, card in ipairs(cards) do
-			set:Add('CardCheck', card[1], card[2], card[3], card[4], 'VERTICAL')
+			set:Add('CardCheck', card[1], card[2], card[3], 'VERTICAL', card[4])
 				:SetCall('OnInput', function(_, value)
 					card[4] = value
 				end)

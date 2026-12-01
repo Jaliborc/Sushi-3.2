@@ -43,17 +43,11 @@ function Canvas:SetSource(source)
 	self:Clear()
 	self.source = source
 
-	if type(source) == 'function' then
-		return source(self)
-	elseif type(source) == 'string' then
-		if self.AtlasInfo(source) then
-			return self:Atlas(source)
-		elseif self.TextureInfo(source) then
-			return self:Texture(source)
-		else
-			return self:Text(source)
-		end
+	local region = self:Draw(source)
+	if region then
+		self:SetSize(region:GetSize())
 	end
+	return region
 end
 
 function Canvas:GetSource()
@@ -84,6 +78,20 @@ end
 
 
 --[[ Regions ]]--
+
+function Canvas:Draw(source, ...)
+	if type(source) == 'function' then
+		return source(self, ...)
+	elseif type(source) == 'string' then
+		if self.AtlasInfo(source) then
+			return self:Atlas(source, ...)
+		elseif self.TextureInfo(source) then
+			return self:Texture(source, ...)
+		else
+			return self:Text(source, ...)
+		end
+	end
+end
 
 function Canvas:Rect(x,y, width,height, r,g,b,a, rotation)
 	local texture = self:NewTexture()
@@ -137,6 +145,7 @@ function Canvas:Text(text, x,y, font, width,height, justifyH,justifyV, rotation)
 	return string
 end
 
+
 --[[ Helpers ]]--
 
 function Canvas:NewTexture()
@@ -168,7 +177,7 @@ function Canvas:NewFontString()
 end
 
 function Canvas:ApplyRegion(region, x,y, width,height, rotation, coords, r,g,b,a)
-	region:SetSize(width or height or self:GetWidth(), height or width or self:GetHeight())
+	region:SetSize(width or height or self.Size, height or width or self.Size)
 	region:SetDrawLayer('ARTWORK', max(-8, min(#self.Regions-8, 7)))
 	region:SetPoint('TOPLEFT', self, 'TOPLEFT', x or 0, -(y or 0))
 	region:Show()

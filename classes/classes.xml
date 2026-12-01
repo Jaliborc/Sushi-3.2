@@ -6,6 +6,7 @@
 
 	<!-- Buttons -->
 	<Script file="buttons\Clickable.lua"/>
+	<Script file="buttons\Card.lua"/>
 	<Script file="buttons\Texted.lua"/>
 	<Script file="buttons\Help.lua"/>
 	<Script file="buttons\Red.lua"/>

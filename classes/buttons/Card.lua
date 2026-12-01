@@ -18,111 +18,108 @@ along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
 local Lib = LibStub('Sushi-3.3')
-local CardButton = Lib.Clickable:NewSushi('CardButton', 1, 'Button')
-if not CardButton then return end
+local Card = Lib.Clickable:NewSushi('Card', 1, 'Button')
+if not Card then return end
 
 
 --[[ Construct ]]--
 
-function CardButton:Construct()
-	local b = self:Super(CardButton):Construct()
+function Card:Construct()
+	local b = self:Super(Card):Construct()
 
 	local wash = b:CreateTexture(nil, 'BACKGROUND')
 	wash:SetColorTexture(1,1,1, 0.06)
 	wash:SetAllPoints(b)
-	wash:Hide()
 
 	local art = Lib.Canvas(b)
 	art:SetBackdrop(b.ArtBackdrop)
 	art:EnableMouse(false)
 
 	local title = b:CreateFontString(nil, 'ARTWORK', 'GameFontNormalLarge')
-
 	local text = b:CreateFontString(nil, 'ARTWORK', 'GameFontHighlightSmall')
 	text:SetTextColor(0.82, 0.82, 0.82)
 	text:SetJustifyV('TOP')
 
-	b.Wash = wash
-	b.Art, b.Title, b.Text = art, title, text
-	b:SetFontString(title)
+	b.Wash, b.Art, b.Title, b.Text = wash, art, title, text
 	b:SetScript('OnSizeChanged', b.Layout)
 	b:SetScript('OnDisable', b.UpdateState)
 	b:SetScript('OnEnable', b.UpdateState)
+	b:SetFontString(title)
 	return b
 end
 
-function CardButton:New(parent, title, text, art, orientation)
-	local b = self:Super(CardButton):New(parent)
+function Card:New(parent, title, text, art, orientation)
+	local b = self:Super(Card):New(parent)
+	b.Wash:Hide()
 	b:SetOrientation(orientation)
 	b:SetWidth(b.orientation == 'VERTICAL' and 160 or 320)
 	b:SetText(title or '')
 	b:SetDescription(text)
-	b.Wash:Hide()
-	b:UpdateState()
 	b:SetArt(art)
+	b:Enable()
 	return b
 end
 
 
 --[[ Events ]]--
 
-function CardButton:OnEnter()
-	self:Super(CardButton):OnEnter()
+function Card:OnEnter()
+	self:Super(Card):OnEnter()
 	self.Wash:Show()
 	self:UpdateState()
 end
 
-function CardButton:OnLeave()
-	self:Super(CardButton):OnLeave()
+function Card:OnLeave()
+	self:Super(Card):OnLeave()
 	self.Wash:Hide()
 	self:UpdateState()
 end
 
 --[[ API ]]--
 
-function CardButton:SetText(text)
-	self:Super(CardButton):SetText(text)
+function Card:SetText(text)
+	self:Super(Card):SetText(text)
 	self:Layout()
 end
 
-function CardButton:SetDescription(text)
+function Card:SetDescription(text)
 	self.Text:SetText(text or '')
 	self:Layout()
 end
 
-function CardButton:GetDescription()
+function Card:GetDescription()
 	return self.Text:GetText()
 end
 
-function CardButton:SetArt(art)
+function Card:SetArt(art)
 	self.Art:SetSource(art)
 	self:Layout()
 end
 
-function CardButton:GetArt()
+function Card:GetArt()
 	return self.Art:GetSource()
 end
 
-function CardButton:SetOrientation(orientation)
+function Card:SetOrientation(orientation)
 	self.orientation = orientation
 	self:Layout()
 end
 
-function CardButton:GetOrientation()
+function Card:GetOrientation()
 	return self.orientation
 end
 
 
 --[[ Update ]]--
 
-function CardButton:UpdateState()
+function Card:UpdateState()
 	local enabled = self:IsEnabled()
 	self.Art:SetDesaturation(enabled and 0 or 1)
 	self.Title:SetAlpha(enabled and 1 or 0.55)
 	self.Text:SetAlpha(enabled and 1 or 0.55)
 end
 
-function CardButton:Layout()
+function Card:Layout()
 	local width = self:GetWidth()
 	local artWidth, artHeight = self.Art:GetSize()
 	local checkWidth, checkHeight = 0, 0
@@ -167,9 +164,9 @@ end
 
 --[[ Properties ]]--
 
-CardButton.orientation = 'HORIZONTAL'
-CardButton.SetLabel, CardButton.GetLabel = CardButton.SetText, CardButton.GetText
-CardButton.ArtBackdrop = {
+Card.orientation = 'HORIZONTAL'
+Card.SetLabel, Card.GetLabel = Card.SetText, Card.GetText
+Card.ArtBackdrop = {
 	bgFile = [[Interface\Buttons\WHITE8X8]],
 	edgeFile = [[Interface\Tooltips\UI-Tooltip-Border]],
 	tile = true, tileSize = 16, edgeSize = 10,

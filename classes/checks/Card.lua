@@ -17,12 +17,7 @@ You should have received a copy of the GNU General Public License
 along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
-local Lib = LibStub('Sushi-3.3')
-if Lib.CardCheck and Lib.CardCheck.__version == 1 then
-	Lib.CardCheck.__super = Lib.CardButton
-end
-
-local CardCheck = Lib.CardButton:NewSushi('CardCheck', 2, 'CheckButton')
+local CardCheck = LibStub('Sushi-3.3').Card:NewSushi('CardCheck', 1, 'CheckButton')
 if not CardCheck then return end
 
 
@@ -37,26 +32,17 @@ function CardCheck:Construct()
 	light:SetAllPoints(b)
 
 	local check = Lib.Check(b, '')
-	check:SetSize(26, 26)
 	check:EnableMouse(false)
+	check:SetSize(26, 26)
 
 	b.Light, b.Check = light, check
 	return b
 end
 
-function CardCheck:New(parent, title, text, art, checked, orientation)
+function CardCheck:New(parent, title, text, art, orientation, checked)
 	local b = self:Super(CardCheck):New(parent, title, text, art, orientation)
 	b:SetChecked(checked)
 	return b
-end
-
-
---[[ Events ]]--
-
-function CardCheck:OnClick(mouse)
-	self:SetChecked(self:GetChecked())
-	self:FireCalls('OnCheck', mouse, self:GetChecked())
-	self:Super(CardCheck):OnClick(mouse)
 end
 
 

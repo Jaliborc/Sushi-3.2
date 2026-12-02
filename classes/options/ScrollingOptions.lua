@@ -18,7 +18,7 @@ along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
 local Lib = LibStub('Sushi-3.3')
-local Scroll = Lib.Scroll:NewSushi('ScrollingOptions', 2, 'Frame')
+local Scroll = Lib.Scroll:NewSushi('ScrollingOptions', 1, 'Frame')
 if not Scroll then return end
 
 
@@ -34,7 +34,7 @@ function Scroll:New(category, subcategory)
 		f:SetAllPoints()
 		f:HookScript('OnSizeChanged', function()
 			if f:GetWidth() > 0 then
-				f.Title:UpdateSize()
+				f.Title:UpdateWidth()
 			end
 		end)
 	end)

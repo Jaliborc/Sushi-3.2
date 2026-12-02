@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
-local Header = LibStub('Sushi-3.3').Clickable:NewSushi('Header', 2, 'Button')
+local Header = LibStub('Sushi-3.3').Clickable:NewSushi('Header', 1, 'Button')
 if not Header then return end
 
 
@@ -41,7 +41,12 @@ function Header:New(parent, text, font, underlined)
 	b:SetNormalFontObject(font)
 	b:SetJustifyH('LEFT')
 	b:SetText(text)
-	b:SetRelativeWidth(1)
+	b:UpdateWidth()
+
+	if parent.SetCall then
+		parent:SetCall('OnResize', function() b:UpdateWidth() end)
+	end
+
 	return b
 end
 
@@ -63,6 +68,7 @@ end
 --[[ API ]]--
 
 function Header:SetWidth(width)
+	self.manual = true
 	self:Super(Header):SetWidth(width)
 	self:UpdateHeight()
 end
@@ -114,11 +120,16 @@ end
 
 --[[ Resize ]]--
 
+function Header:UpdateWidth()
+	if not self.manual and self:GetParent() then
+		self:Super(Header):SetWidth(self:GetParent():GetWidth() - self.left - self.right)
+		self:UpdateHeight()
+	end
+end
+
 function Header:UpdateHeight()
 	self:GetFontString():SetWidth(self:GetWidth())
-	if not self.relativeHeight then
-		self:SetHeight(self:GetTextHeight() + (self:IsUnderlined() and 3 or 0))
-	end
+	self:SetHeight(self:GetTextHeight() + (self:IsUnderlined() and 3 or 0))
 end
 
 

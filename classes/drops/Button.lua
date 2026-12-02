@@ -18,7 +18,7 @@ along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
 local Sushi = LibStub('Sushi-3.3')
-local Button = Sushi.Clickable:NewSushi('DropButton', 2, 'CheckButton', 'UIDropDownMenuButtonTemplate', true)
+local Button = Sushi.Clickable:NewSushi('DropButton', 1, 'CheckButton', 'UIDropDownMenuButtonTemplate', true)
 if not Button then return end
 
 local Modern = LE_EXPANSION_LEVEL_CURRENT > LE_EXPANSION_WRATH_OF_THE_LICH_KING
@@ -69,7 +69,9 @@ function Button:New(parent, info)
 	b:SetChecked(b.checked)
 	b:SetIcon(b.icon)
 
-	b:SetRelativeWidth(1)
+	if parent.SetCall then
+		parent:SetCall('OnResize', function() b:UpdateSize() end)
+	end
 
 	return b
 end
@@ -147,24 +149,18 @@ end
 function Button:SetFletched(hasArrow)
 	self.right = rawget(self, 'right') or (hasArrow and 10 or 16)
 	self.Arrow:SetShown(hasArrow)
-	self:UpdateSize()
 end
 
 function Button:IsFletched()
 	return self.Arrow:IsShown()
 end
 
-function Button:ResolveWidth(parent)
-	local width = self:Super(Button):ResolveWidth(parent)
-	local content = self:GetTextWidth() + (self:IsCheckable() and 24 or 4) + (self:IsFletched() and 14 or 0)
-	return min(max(width, content), self.maxWidth or math.huge)
-end
-
 function Button:UpdateSize()
-	self:Super(Button):UpdateSize()
-	if not self.relativeHeight then
-		self:SetHeight(max(self:GetTextHeight(), 16))
-	end
+	self:SetSize(min(max(
+		self:GetParent():GetWidth() - self.left - self.right,
+		self:GetTextWidth() + (self:IsCheckable() and 24 or 4) + (self:IsFletched() and 14 or 0)),
+		self.maxWidth or math.huge
+	), max(self:GetTextHeight(), 16))
 end
 
 

@@ -37,6 +37,13 @@ function Backdrop:New(parent, backdrop)
 	return f
 end
 
+function Backdrop:Reset()
+	if self.pool then
+		self.pool:Release(self.bg)
+	end
+	self:Super(Backdrop):Reset()
+end
+
 
 --[[ API ]] --
 

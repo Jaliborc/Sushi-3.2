@@ -10,11 +10,6 @@ Settings.RegisterAddOnCategory(
 -- Header
 local title = Sushi.Header(Panel, 'Widget Examples', GameFontHighlightHuge, 6)
 title:SetPoint('TOPLEFT', 7, -22)
-Panel:HookScript('OnSizeChanged', function()
-	if Panel:GetWidth() > 0 then
-		title:UpdateWidth()
-	end
-end)
 
 -- Buttons
 local helpButton = Sushi.HelpButton(Panel)

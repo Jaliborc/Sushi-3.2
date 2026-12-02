@@ -27,15 +27,11 @@ if not Scroll then return end
 function Scroll:New(category, subcategory)
 	assert(category, 'First parameter to `ScrollingOptions:New` is not optional')
 	return self:CreatePanel(category, subcategory, function(f)
-		local title = Lib.Header(f, '', GameFontHighlightHuge, 6)
-		title:SetPoint('TOPLEFT', 7, -22)
-
-		f.Title = title
+		f.Title = Lib.Header(f, '', GameFontHighlightHuge, 6)
+		f.Title:SetPoint('TOPLEFT', 7, -22)
 		f:SetAllPoints()
 		f:HookScript('OnSizeChanged', function()
-			if f:GetWidth() > 0 then
-				f.Title:UpdateWidth()
-			end
+			f.Title:SetWidth(f:GetWidth() - f.Title.left - f.Title.right)
 		end)
 	end)
 end
@@ -51,12 +47,11 @@ end
 --[[ API ]]--
 
 function Scroll:SetTitle(title)
-	self.title = title
-	self.Title:SetText(self.title or '')
+	self.Title:SetText(title or '')
 end
 
 function Scroll:GetTitle()
-	return self.title
+	return self.Title:GetText()
 end
 
 

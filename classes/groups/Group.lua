@@ -149,11 +149,11 @@ function Group:Layout(force)
 			local width, height = child:GetSize()
 
 			if child.centered or child.centerX then
-				left = (self:GetWidth() - width) / 2
+				left = left + (self:GetWidth() - width) / 2 - right
 			end
 
 			if child.centerY then
-				top = (self:GetHeight() - height) / 2
+				top = top + (self:GetHeight() - height) / 2 - bottom
 			end
 
 			width, height = self:Orient(width + left + right, height + top + bottom)

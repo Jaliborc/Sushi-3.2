@@ -37,16 +37,19 @@ function Card:Construct()
 
 	local title = b:CreateFontString(nil, 'ARTWORK', 'GameFontNormalLarge')
 	local text = b:CreateFontString(nil, 'ARTWORK', 'GameFontHighlightSmall')
+	text:SetPoint('TOPLEFT', title, 'BOTTOMLEFT', 0, -3)
 	text:SetTextColor(0.82, 0.82, 0.82)
 	text:SetJustifyV('TOP')
 
 	b.Wash, b.Art, b.Title, b.Text = wash, art, title, text
 	b.Indicator = b:ConstructIndicator()
 
+	b:SetFontString(title)
+	b:SetHighlightTexture(wash)
+	b:SetHighlightFontObject(GameFontHighlightLarge)
 	b:SetScript('OnDisable', b.UpdateState)
 	b:SetScript('OnEnable', b.UpdateState)
 	b:SetScript('OnSizeChanged', b.Layout)
-	b:SetFontString(title)
 	return b
 end
 
@@ -67,29 +70,12 @@ end
 
 function Card:New(parent, title, text, art, orientation)
 	local b = self:Super(Card):New(parent)
-	b.Wash:Hide()
 	b:UpdateState()
 	b:SetOrientation(orientation)
-	b:SetWidth(b.orientation == 'VERTICAL' and 160 or 320)
 	b:SetText(title or '')
 	b:SetDescription(text)
 	b:SetArt(art)
 	return b
-end
-
-
---[[ Events ]]--
-
-function Card:OnEnter()
-	self:Super(Card):OnEnter()
-	self.Wash:Show()
-	self:UpdateState()
-end
-
-function Card:OnLeave()
-	self:Super(Card):OnLeave()
-	self.Wash:Hide()
-	self:UpdateState()
 end
 
 
@@ -138,41 +124,35 @@ function Card:UpdateState()
 end
 
 function Card:Layout()
-	local width = self:GetWidth()
 	local artWidth, artHeight = self.Art:GetSize()
 	local indicatorWidth, indicatorHeight = self.Indicator:GetSize()
 	local isVertical = self:GetOrientation() == 'VERTICAL'
-	local words = width - 24
-	if not isVertical then
-		words = words - artWidth - 14 * 2 - indicatorWidth
-	end
+	local textWidth = max(40, isVertical and 140 or (292 - artWidth - indicatorWidth))
+	local justify = isVertical and 'CENTER' or 'LEFT'
 
-	self.Title:SetWidth(max(40, words))
-	self.Title:SetJustifyH(isVertical and 'CENTER' or 'LEFT')
-	self.Text:SetJustifyH(isVertical and 'CENTER' or 'LEFT')
-	self.Text:SetPoint('TOPLEFT', self.Title, 'BOTTOMLEFT', 0, -3)
-	self.Text:SetWidth(max(40, words))
+	self.Title:SetJustifyH(justify)
+	self.Title:SetWidth(textWidth)
+	self.Text:SetJustifyH(justify)
+	self.Text:SetWidth(textWidth)
 
 	self.Indicator:ClearAllPoints()
 	self.Title:ClearAllPoints()
 	self.Art:ClearAllPoints()
 
-	local textHeight = self.Title:GetStringHeight() + 3 + self.Text:GetStringHeight()
-	local height = isVertical and
-	               artHeight + textHeight + indicatorHeight + 14 or
-				   math.max(artHeight, textHeight, indicatorHeight)
+	local titleHeight = self.Title:GetStringHeight() + 3
+	local textHeight = titleHeight + self.Text:GetStringHeight()
 
 	if isVertical then
+		self:SetSize(160, max(artHeight + textHeight + indicatorHeight + 31, self:GetParent():GetHeight()))
 		self.Title:SetPoint('TOP', self.Art, 'BOTTOM', 0, -14)
 		self.Indicator:SetPoint('BOTTOM', 0, 6)
 		self.Art:SetPoint('TOP', 0, -8)
 	else
-		self.Title:SetPoint('TOPLEFT', artWidth + 26, -floor((height - textHeight) / 2 + 8))
+		self:SetSize(max(320, self:GetParent():GetWidth()), max(artHeight, textHeight, indicatorHeight) + 17)
+		self.Title:SetPoint('LEFT', self, 'LEFT', artWidth + 26, titleHeight / 2 - 8)
 		self.Indicator:SetPoint('RIGHT', -12, 0)
 		self.Art:SetPoint('LEFT', 12, 0)
 	end
-
-	self:SetHeight(floor(height + 17))
 end
 
 

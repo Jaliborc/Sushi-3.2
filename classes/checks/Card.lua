@@ -49,6 +49,19 @@ function CardCheck:New(parent, title, text, art, orientation, checked)
 end
 
 
+--[[ Events ]]--
+
+function CardCheck:OnEnter()
+	self:Super(CardCheck):OnEnter()
+	self:UpdateState()
+end
+
+function CardCheck:OnLeave()
+	self:Super(CardCheck):OnLeave()
+	self:UpdateState()
+end
+
+
 --[[ API ]]--
 
 function CardCheck:SetChecked(checked)

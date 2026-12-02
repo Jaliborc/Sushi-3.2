@@ -45,7 +45,6 @@ function Card:Construct()
 	b.Indicator = b:ConstructIndicator()
 
 	b:SetFontString(title)
-	b:SetHighlightTexture(wash)
 	b:SetNormalFontObject(GameFontNormalLarge)
 	b:SetHighlightFontObject(GameFontHighlightLarge)
 	b:SetScript('OnDisable', b.UpdateState)
@@ -77,6 +76,19 @@ function Card:New(parent, title, text, art, orientation)
 	b:SetDescription(text)
 	b:SetArt(art)
 	return b
+end
+
+
+--[[ Events ]]--
+
+function Card:OnEnter()
+	self:Super(Card):OnEnter()
+	self.Wash:Show()
+end
+
+function Card:OnLeave()
+	self:Super(Card):OnLeave()
+	self.Wash:Hide()
 end
 
 

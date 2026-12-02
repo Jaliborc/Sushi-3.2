@@ -8,7 +8,8 @@ Settings.RegisterAddOnCategory(
 	Settings.RegisterCanvasLayoutCategory(Panel, 'Sushi-3.3'))
 
 -- Header
-local title = Sushi.Header(Panel, 'Widget Examples', GameFontHighlightHuge, 6)
+local title = Sushi.Header(Panel, 'Widget Examples', GameFontHighlightHuge, true)
+title:SetPoint('TOPRIGHT', -17, -22)
 title:SetPoint('TOPLEFT', 7, -22)
 
 -- Buttons

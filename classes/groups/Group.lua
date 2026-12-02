@@ -29,6 +29,7 @@ function Group:Construct()
 	f:SetScript('OnSizeChanged', f.OnSizeChanged)
 	f:SetScript('OnHide', f.ReleaseChildren)
 	f:SetScript('OnShow', f.UpdateChildren)
+	f.Content, f.Area = f,f
 	f.Children = {}
 	return f
 end
@@ -78,15 +79,13 @@ function Group:Add(object, ...)
 		local class = Lib[object]
 		assert(class, 'Sushi-3.3 class `' .. object .. '` was not found.')
 		assert(type(class) == 'table', 'Sushi-3.3 class name `' .. object .. '` is a reserved keyword')
-		object = class(self, ...)
+		object = class(self.Content, ...)
 	elseif kind == 'function' then
-		object = object(self, ...)
+		object = object(self.Content, ...)
+	elseif object.SetParent then
+		object:SetParent(self.Content)
 	end
-
-	if object.SetParent then
-		object:SetParent(self:GetContent())
-	end
-
+	
 	if object.SetCall then
 		object:SetCall('OnUpdate', function() self:Update(); self:FireCalls('OnUpdate') end)
 	end
@@ -117,10 +116,6 @@ function Group:NumChildren()
 	return #self.Children
 end
 
-function Group:GetContent()
-	return self
-end
-
 
 --[[ Layout ]]--
 
@@ -149,11 +144,11 @@ function Group:Layout(force)
 			local width, height = child:GetSize()
 
 			if child.centered or child.centerX then
-				left = left + (self:GetWidth() - width) / 2 - right
+				left = left + (self.Area:GetWidth() - width) / 2 - right
 			end
 
 			if child.centerY then
-				top = top + (self:GetHeight() - height) / 2 - bottom
+				top = top + (self.Area:GetHeight() - height) / 2 - bottom
 			end
 
 			width, height = self:Orient(width + left + right, height + top + bottom)
@@ -175,11 +170,11 @@ function Group:Layout(force)
 
 	x, y = self:Orient(max(x, w), y + h)
 	if resizing == 'BOTH' then
-		self:GetContent():SetSize(x, y)
+		self.Content:SetSize(x, y)
 	elseif resizing == 'HORIZONTAL' then
-		self:GetContent():SetSize(x, max(y, self:GetHeight()))
+		self.Content:SetSize(x, max(y, self.Area:GetHeight()))
 	elseif resizing == 'VERTICAL' then
-		self:GetContent():SetSize(max(x, self:GetWidth()), y)
+		self.Content:SetSize(max(x, self.Area:GetWidth()), y)
 	end
 end
 

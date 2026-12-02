@@ -28,19 +28,17 @@ function Scroll:New(category, subcategory)
 	assert(category, 'First parameter to `ScrollingOptions:New` is not optional')
 	return self:CreatePanel(category, subcategory, function(f)
 		f.Title = Lib.Header(f, '', GameFontHighlightHuge, 6)
+		f.Title:SetPoint('TOPRIGHT', -17, -22)
 		f.Title:SetPoint('TOPLEFT', 7, -22)
 		f:SetAllPoints()
-		f:HookScript('OnSizeChanged', function()
-			f.Title:SetWidth(f:GetWidth() - f.Title.left - f.Title.right)
-		end)
 	end)
 end
 
 function Scroll:FitBackdrop()
-	self.Scroll.ScrollBar:SetPoint('BOTTOMLEFT', self.Scroll, 'BOTTOMRIGHT', 6, 13)
-	self.Scroll.ScrollBar:SetPoint('TOPLEFT', self.Scroll, 'TOPRIGHT', 6, -8)
-	self.Scroll:SetPoint('BOTTOMRIGHT', -self.Gutter, -2)
-	self.Scroll:SetPoint('TOPLEFT', 0, -51)
+	self.Area.ScrollBar:SetPoint('BOTTOMLEFT', self.Area, 'BOTTOMRIGHT', 6, 13)
+	self.Area.ScrollBar:SetPoint('TOPLEFT', self.Area, 'TOPRIGHT', 6, -8)
+	self.Area:SetPoint('BOTTOMRIGHT', -self.Gutter, -2)
+	self.Area:SetPoint('TOPLEFT', 0, -51)
 end
 
 

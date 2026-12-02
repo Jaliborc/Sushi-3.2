@@ -52,6 +52,7 @@ end
 function Header:OnSizeChanged()
 	self:GetFontString():SetWidth(self:GetWidth())
 	self:SetHeight(self:GetTextHeight() + (self:IsUnderlined() and 3 or 0))
+	self:GetSize() -- not sure why, but prevents a client sizing bug
 end
 
 

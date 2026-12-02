@@ -48,7 +48,7 @@ function Scroll:Construct()
 
 	ScrollUtil.InitScrollFrameWithScrollBar(scroll, bar)
 
-	f.Scroll, f.Content = scroll, content
+	f.Area, f.Content = scroll, content
 	f:SetScrollStep(30)
 	f:FitBackdrop()
 	return f
@@ -75,44 +75,40 @@ function Scroll:GetLimit()
 	return nil
 end
 
-function Scroll:GetContent()
-	return self.Content
-end
-
 
 --[[ API ]]--
 
 function Scroll:ScrollTo(value)
-	self.Scroll:SetVerticalScroll(value)
+	self.Area:SetVerticalScroll(value)
 end
 
 function Scroll:GetScroll()
-	return self.Scroll:GetVerticalScroll() or 0
+	return self.Area:GetVerticalScroll() or 0
 end
 
 function Scroll:GetScrollRange()
-	return self.Scroll:GetVerticalScrollRange() or 0
+	return self.Area:GetVerticalScrollRange() or 0
 end
 
 function Scroll:SetScrollStep(step)
-	self.Scroll:SetPanExtent(step)
+	self.Area:SetPanExtent(step)
 
-	local range = self.Scroll:GetVerticalScrollRange()
+	local range = self.Area:GetVerticalScrollRange()
 	if range > 0 then
-		self.Scroll.ScrollBar:SetPanExtentPercentage(min(step / range, 1))
+		self.Area.ScrollBar:SetPanExtentPercentage(min(step / range, 1))
 	end
 end
 
 function Scroll:GetScrollStep()
-	return self.Scroll:GetPanExtent() or self.ScrollStep
+	return self.Area:GetPanExtent() or self.AreaStep
 end
 
 function Scroll:FitBackdrop()
 	local region = self:GetBackdropRegion()
 
-	self.Scroll:ClearAllPoints()
-	self.Scroll:SetPoint('TOPLEFT', region, 'TOPLEFT')
-	self.Scroll:SetPoint('BOTTOMRIGHT', region, 'BOTTOMRIGHT', -self.Gutter, 0)
+	self.Area:ClearAllPoints()
+	self.Area:SetPoint('TOPLEFT', region, 'TOPLEFT')
+	self.Area:SetPoint('BOTTOMRIGHT', region, 'BOTTOMRIGHT', -self.Gutter, 0)
 end
 
 

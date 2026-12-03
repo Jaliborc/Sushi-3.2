@@ -127,6 +127,7 @@ function Group:Layout(force)
 	end
 
 	local resizing, wrap = self:GetResizing(), self:GetWrap()
+	local areaWidth, areaHeight = self.Area:GetSize()
 	local w, h, x, y, count = 0, 0, 0, 0, 0
 
 	local function breakLine()
@@ -143,12 +144,22 @@ function Group:Layout(force)
 			local bottom, right = child.bottom or 0, child.right or 0
 			local width, height = child:GetSize()
 
+			if child.width then
+				width = max(width, child.width * areaWidth - left - right)
+				child:SetWidth(width)
+			end
+
+			if child.height then
+				height = max(height, child.height * areaHeight - top - bottom)
+				child:SetHeight(height)
+			end
+
 			if child.centered or child.centerX then
-				left = left + (self.Area:GetWidth() - width) / 2 - right
+				left = left + (areaWidth - width) / 2 - right
 			end
 
 			if child.centerY then
-				top = top + (self.Area:GetHeight() - height) / 2 - bottom
+				top = top + (areaHeight - height) / 2 - bottom
 			end
 
 			width, height = self:Orient(width + left + right, height + top + bottom)
@@ -172,9 +183,9 @@ function Group:Layout(force)
 	if resizing == 'BOTH' then
 		self.Content:SetSize(x, y)
 	elseif resizing == 'HORIZONTAL' then
-		self.Content:SetSize(x, max(y, self.Area:GetHeight()))
+		self.Content:SetSize(x, max(y, areaHeight))
 	elseif resizing == 'VERTICAL' then
-		self.Content:SetSize(max(x, self.Area:GetWidth()), y)
+		self.Content:SetSize(max(x, areaWidth), y)
 	end
 end
 
@@ -196,7 +207,7 @@ end
 
 function Group:GetLimit()
 	local resizing = self:GetResizing()
-	return resizing ~= 'BOTH' and resizing ~= self:GetOrientation() and self:Orient(self:GetSize())
+	return resizing ~= 'BOTH' and resizing ~= self:GetOrientation() and self:Orient(self.Area:GetSize())
 end
 
 

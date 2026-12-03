@@ -116,7 +116,7 @@ end)
 
 local scrollerShort = Sushi.Scroll(Panel)
 scrollerShort:SetSize(160, 60)
-scrollerShort:SetPoint('TOPLEFT', scroller, 'BOTTOMLEFT', 0, -10)
+scrollerShort:SetPoint('TOPLEFT', group, 'TOPRIGHT', 15, -230)
 scrollerShort:SetChildren(function(scroll)
 	scroll:Add('RedButton', 'Fits, so no bar')
 end)

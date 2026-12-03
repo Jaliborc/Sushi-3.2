@@ -113,6 +113,5 @@ end
 
 --[[ Properties ]]--
 
-Scroll.OnSizeChanged = Scroll.Layout
 Scroll.Update = Scroll.UpdateChildren
 Scroll.Gutter = 14

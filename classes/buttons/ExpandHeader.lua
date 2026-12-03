@@ -51,6 +51,6 @@ end
 --[[ Properties ]]--
 
 Header.width = 1.0
-Header.left, Header.right, Header.bottom = 8, 8, 5
+Header.left, Header.right, Header.bottom = 8, 16, 5
 Header.SetValue, Header.GetValue = Header.SetChecked, Header.GetChecked
 Header.SetExpanded, Header.IsExpanded = Header.SetChecked, Header.GetChecked

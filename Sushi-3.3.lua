@@ -22,7 +22,7 @@ if not Lib then return end
 
 local Base = Lib.Base or LibStub('Poncho-2.0')()
 local Meta = Lib.Meta or CopyTable(getmetatable(Base))
-local None = Lib.None or setmetatable({}, {__newindex = function() error('None table is immutable.', 2) end, __metatable = false})
+local None = Base.None or setmetatable({}, {__newindex = function() error('None table is immutable.', 2) end, __metatable = false})
 
 local function chain(func)
 	return function(self,...)
@@ -60,6 +60,6 @@ function Meta:__newindex(key, value)
 	rawset(self, key, type(value) == 'function' and (key:sub(1,3) == 'Set' or key:sub(1,4) == 'Fire' or key == 'Show' or key == 'Hide') and chain(value) or value)
 end
 
+Lib.Base.None = None
 Lib.Base = Base
 Lib.Meta = Meta
-Lib.None = None

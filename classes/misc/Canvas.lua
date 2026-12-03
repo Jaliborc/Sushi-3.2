@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
-local Canvas = LibStub('Sushi-3.3').Backdrop:NewSushi('Canvas', 1, 'Frame')
+local Canvas = LibStub('Sushi-3.3').Tipped:NewSushi('Canvas', 1, 'Frame')
 if not Canvas then return end
 
 
@@ -25,33 +25,38 @@ if not Canvas then return end
 
 function Canvas:Construct()
 	local f = self:Super(Canvas):Construct()
-	f.Textures, f.Strings, f.Regions = {}, {}, {}
+	f.Textures, f.Strings, f.Regions, f.Frames = {}, {}, {}, {}
 	return f
 end
 
-function Canvas:New(parent, source, width,height)
+function Canvas:New(parent, art, width,height)
 	local f = self:Super(Canvas):New(parent)
 	f:SetSize(width or height or self.Size, height or width or self.Size)
-	f:SetSource(source)
+	f:SetArt(art)
 	return f
+end
+
+function Canvas:Reset()
+	self:Super(Canvas):Reset()
+	self:Clear()
 end
 
 
 --[[ API ]]--
 
-function Canvas:SetSource(source)
-	self:Clear()
-	self.source = source
-
-	local region = self:Draw(source)
-	if region then
-		self:SetSize(region:GetSize())
+function Canvas:SetArt(art)
+	local atlas = type(art) == 'string' and not self.TemplateInfo(art) and self.AtlasInfo(art)
+	if atlas then
+		self:SetSize(atlas.width, atlas.height)
 	end
-	return region
+
+	self:Clear()
+	self:Draw(art)
+	self.art = art
 end
 
-function Canvas:GetSource()
-	return self.source
+function Canvas:GetArt()
+	return self.art
 end
 
 function Canvas:SetDesaturation(amount)
@@ -68,12 +73,16 @@ function Canvas:GetDesaturation()
 end
 
 function Canvas:Clear()
+	for _, frame in ipairs(self.Frames) do
+		frame.__pool:Release(frame)
+	end
+
 	for i, region in ipairs(self.Regions) do
 		region:Hide()
 	end
 
-	wipe(self.Regions)
-	self.numTextures, self.numStrings, self.source = 0, 0
+	self.numTextures, self.numStrings, self.art = nil
+	wipe(self.Regions); wipe(self.Frames)
 end
 
 
@@ -83,7 +92,9 @@ function Canvas:Draw(source, ...)
 	if type(source) == 'function' then
 		return source(self, ...)
 	elseif type(source) == 'string' then
-		if self.AtlasInfo(source) then
+		if self.TemplateInfo(source) then
+			source = {template = source}
+		elseif self.AtlasInfo(source) then
 			return self:Atlas(source, ...)
 		elseif self.TextureInfo(source) then
 			return self:Texture(source, ...)
@@ -91,58 +102,82 @@ function Canvas:Draw(source, ...)
 			return self:Text(source, ...)
 		end
 	end
+
+	if type(source) == 'table' then
+		local padding = source.padding or Canvas.None
+		local right, bottom = -(padding.right or 0), -(padding.bottom or 0)
+		local left, top = -(padding.left or 0), -(padding.top or 0)
+		local region
+
+		if source.atlas or source.texture then
+			local r,g,b,a = (source.color or HIGHLIGHT_FONT_COLOR):GetRGBA()
+			return (source.atlas and self.Atlas or self.Texture)(self, source.atlas or source.texture, left,top, right,bottom, nil, r,g,b,a, nil, source.margin);
+		else
+			return self:Template(source.template or 'BackdropTemplate', left,top, right,bottom, source)
+		end
+	end
 end
 
-function Canvas:Rect(x,y, width,height, r,g,b,a, rotation)
+function Canvas:Rect(left,top, right,bottom, rotation, r,g,b,a)
 	local texture = self:NewTexture()
 	texture:SetColorTexture(self:SourceColor(r,g,b,a))
 
-	return self:ApplyRegion(texture, x,y, width,height, rotation)
+	return self:ApplyRegion(texture, left,top, right,bottom, rotation)
 end
 
-function Canvas:Circle(x,y, radius, r,g,b,a)
-	local texture = self:Rect(x - radius, y - radius, radius * 2, radius * 2, r,g,b,a)
-	texture:AddMaskTexture(texture.Disk)
-	return texture
+function Canvas:Circle(left,top, right,bottom, r,g,b,a)
+	local region = self:Rect(left,top, right,bottom, nil,nil,nil, r,g,b,a)
+	region:AddMaskTexture(region.Disk)
+	return region
 end
 
-function Canvas:Texture(path, x,y, width,height, coords, r,g,b,a, rotation)
-	local texture = self:NewTexture()
-	texture:SetTexture(path)
+function Canvas:Texture(path, left,top, right,bottom, coords, margins, rotation, r,g,b,a)
+	local m = margins or Canvas.None
+	local region = self:NewTexture()
+	region:SetTextureSliceMargins(m.left or 0, m.top or 0, m.right or 0, m.bottom or 0)
+	region:SetTexture(path)
 
-	return self:ApplyRegion(texture, x,y, width, height, rotation, coords, r,g,b,a)
+	return self:ApplyRegion(region, left,top, right,bottom, rotation, coords, r,g,b,a)
 end
 
-function Canvas:Atlas(name, x,y, width,height, coords, r,g,b,a, rotation)
-	local texture = self:NewTexture()
-	local info = self.AtlasInfo(name)
-	local auto = not width and not height
-	if auto then
-		width = info and info.width 
-		height = info and info.height
-	end
+function Canvas:Atlas(name, left,top, right,bottom, r,g,b,a, rotation)
+	local region = self:NewTexture()
+	region:SetAtlas(name, true)
 
-	texture:SetAtlas(name, auto)
-	return self:ApplyRegion(texture, x,y, width,height, rotation, coords, r,g,b,a)
+	return self:ApplyRegion(region, left,top, right,bottom, rotation, nil, r,g,b,a)
 end
 
-function Canvas:Text(text, x,y, font, width,height, justifyH,justifyV, rotation)
+function Canvas:Text(text, x,y, font, width, justifyH,justifyV)
 	local string = self:NewFontString()
+	string:SetText(text or '')
+	string:SetPoint('TOPLEFT', self, 'TOPLEFT', x or 0, -(y or 0))
 	string:SetFontObject(font or GameFontNormal)
 	string:SetJustifyH(justifyH or 'CENTER')
 	string:SetJustifyV(justifyV or 'MIDDLE')
-	string:SetWidth(width or self:GetWidth())
-	string:SetText(text or '')
-
-	if height then
-		string:SetHeight(height)
-	end
-
-	string:SetPoint('TOPLEFT', self, 'TOPLEFT', x or 0, -(y or 0))
+	string:SetWidth(width or self:GetStringWidth())
 	string:Show()
 
 	tinsert(self.Regions, string)
 	return string
+end
+
+function Canvas:Template(name, left,top, right,bottom, options)
+	local pool = self.Pools[name] or CreateFramePool('Frame', UIParent, name)
+	local region = pool:Acquire()
+	region:SetParent(self)
+	region:SetFrameLevel(self:GetFrameLevel())
+	region.__pool = pool
+
+	if name == 'BackdropTemplate' then
+		region:SetBackdrop(options)
+		region:SetBackdropColor((options and options.color or HIGHLIGHT_FONT_COLOR):GetRGBA())
+		region:SetBackdropBorderColor((options and options.edgeColor or HIGHLIGHT_FONT_COLOR):GetRGBA())
+	end
+	
+	self.Pools[name] = pool
+	self:AnchorRegion(region, left,top, right,bottom)
+	tinsert(self.Frames, region)
+	return region
 end
 
 
@@ -162,6 +197,8 @@ function Canvas:NewTexture()
 
 	texture:SetDesaturation(self:GetDesaturation())
 	texture:RemoveMaskTexture(texture.Disk)
+	texture:SetTextureSliceMargins(0,0,0,0)
+	texture:SetTexCoord(0,1,0,1)
 	return texture
 end
 
@@ -176,18 +213,14 @@ function Canvas:NewFontString()
 	return string
 end
 
-function Canvas:ApplyRegion(region, x,y, width,height, rotation, coords, r,g,b,a)
-	region:SetSize(width or height or self.Size, height or width or self.Size)
-	region:SetDrawLayer('ARTWORK', max(-8, min(#self.Regions-8, 7)))
-	region:SetPoint('TOPLEFT', self, 'TOPLEFT', x or 0, -(y or 0))
-	region:Show()
+function Canvas:ApplyRegion(region, left,top, right,bottom, rotation, coords, r,g,b,a)
+	region:SetDrawLayer('BACKGROUND', max(-8, min(#self.Regions-8, 7)))
 
 	if region.SetRotation then
 		region:SetRotation(rotation and math.rad(rotation) or 0)
 	end
 
-	if region.SetTexCoord then
-		coords = coords or self.None
+	if coords and region.SetTexCoord then
 		region:SetTexCoord(coords[1] or coords.left or 0, coords[2] or coords.right or 1,
 		                   coords[3] or coords.top or 0, coords[4] or coords.bottom or 1)
 	end
@@ -197,7 +230,19 @@ function Canvas:ApplyRegion(region, x,y, width,height, rotation, coords, r,g,b,a
 	end
 
 	tinsert(self.Regions, region)
+	self:AnchorRegion(region, left,top, right,bottom)
 	return region
+end
+
+function Canvas:AnchorRegion(region, left,top, right,bottom)
+	region:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', -(right or 0), bottom or 0)
+	region:SetPoint('TOPLEFT', self, 'TOPLEFT', left or 0, -(top or 0))
+	region:Show()
+end
+
+function Canvas:GetBackdropArea()
+	local bg = self.Frames[1]
+	return bg and (bg.NineSlice and bg.NineSlice.Center or bg.Bg or bg) or self
 end
 
 function Canvas:SourceColor(r,g,b,a)
@@ -210,5 +255,8 @@ end
 
 --[[ Properties ]]--
 
-Canvas.None = {}
-Canvas.Size = 37
+Canvas.SetBackdrop, Canvas.GetBackdrop = Canvas.SetArt, Canvas.GetArt
+Canvas.AtlasInfo = C_Texture and C_Texture.GetAtlasInfo or nop
+Canvas.TemplateInfo = C_XMLUtil and C_XMLUtil.GetTemplateInfo or nop
+Canvas.TextureInfo = C_UIFileAsset and C_UIFileAsset.IsKnownFile or nop
+Canvas.Pools, Canvas.Size = {}, 37

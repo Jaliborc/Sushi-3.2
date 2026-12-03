@@ -17,8 +17,8 @@ end
 function Header:New(parent, text, font)
 	local b = self:Super(Header):New(parent)
 	b:SetNormalFontObject(font or GameFontNormal)
-	b:SetWidth(parent:GetWidth() - b.left - b.right)
 	b:SetJustifyH('LEFT')
+	b:SetWidth(200)
 	b:SetText(text)
 	return b
 end
@@ -48,6 +48,9 @@ function Header:GetJustifyH()
 end
 
 
-Header.left, Header.right, Header.bottom = 8, 30, 5
+--[[ Properties ]]--
+
+Header.width = 1.0
+Header.left, Header.right, Header.bottom = 8, 8, 5
 Header.SetValue, Header.GetValue = Header.SetChecked, Header.GetChecked
 Header.SetExpanded, Header.IsExpanded = Header.SetChecked, Header.GetChecked

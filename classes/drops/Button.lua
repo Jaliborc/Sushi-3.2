@@ -68,11 +68,6 @@ function Button:New(parent, info)
 	b:SetTooltip(b.tooltipTitle, b.tooltipText)
 	b:SetChecked(b.checked)
 	b:SetIcon(b.icon)
-
-	if parent.SetCall then
-		parent:SetCall('OnResize', function() b:UpdateSize() end)
-	end
-
 	return b
 end
 
@@ -157,7 +152,6 @@ end
 
 function Button:UpdateSize()
 	self:SetSize(min(max(
-		self:GetParent():GetWidth() - self.left - self.right,
 		self:GetTextWidth() + (self:IsCheckable() and 24 or 4) + (self:IsFletched() and 14 or 0)),
 		self.maxWidth or math.huge
 	), max(self:GetTextHeight(), 16))
@@ -169,3 +163,4 @@ end
 Button.SetLabel, Button.GetLabel = Button.SetText, Button.GetText
 Button.left, Button.right = 16, 16
 Button.top, Button.bottom = 1, 1
+Button.width = 1.0

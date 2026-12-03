@@ -68,11 +68,10 @@ function Scroll:SetBackdrop(template)
 end
 
 function Scroll:GetLimit()
-	local limit = self:Super(Scroll):GetLimit()
-	if limit and self:GetOrientation() == 'HORIZONTAL' then
-		return max(0, limit - self.Gutter)
+	if self:GetOrientation() == 'HORIZONTAL' then
+		local limit = self:Super(Scroll):GetLimit()
+		return limit and max(0, limit - self.Gutter)
 	end
-	return nil
 end
 
 
@@ -100,7 +99,7 @@ function Scroll:SetScrollStep(step)
 end
 
 function Scroll:GetScrollStep()
-	return self.Area:GetPanExtent() or self.AreaStep
+	return self.Area:GetPanExtent()
 end
 
 function Scroll:FitBackdrop()

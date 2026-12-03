@@ -49,7 +49,6 @@ function Card:Construct()
 	b:SetHighlightFontObject(GameFontHighlightLarge)
 	b:SetScript('OnDisable', b.UpdateState)
 	b:SetScript('OnEnable', b.UpdateState)
-	b:SetScript('OnSizeChanged', b.Layout)
 	return b
 end
 
@@ -156,15 +155,17 @@ function Card:Layout()
 	local textHeight = titleHeight + self.Text:GetStringHeight()
 
 	if isVertical then
-		self:SetSize(160, max(artHeight + textHeight + indicatorHeight + 31, self:GetParent():GetHeight()))
+		self:SetSize(160, max(artHeight + textHeight + indicatorHeight + 31, 0))
 		self.Title:SetPoint('TOP', self.Art, 'BOTTOM', 0, -14)
 		self.Indicator:SetPoint('BOTTOM', 0, 6)
 		self.Art:SetPoint('TOP', 0, -8)
+		self.height = 1.0
 	else
-		self:SetSize(max(320, self:GetParent():GetWidth()), max(artHeight, textHeight, indicatorHeight) + 17)
+		self:SetSize(320, max(artHeight, textHeight, indicatorHeight) + 17)
 		self.Title:SetPoint('LEFT', self, 'LEFT', artWidth + 26, titleHeight / 2 - 8)
 		self.Indicator:SetPoint('RIGHT', -12, 0)
 		self.Art:SetPoint('LEFT', 12, 0)
+		self.width = 1.0
 	end
 end
 

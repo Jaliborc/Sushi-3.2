@@ -38,10 +38,10 @@ end
 
 function Header:New(parent, text, font, underlined)
 	local b = self:Super(Header):New(parent)
-	b:SetWidth(parent:GetWidth() - b.left - b.right)
 	b:SetNormalFontObject(font or GameFontNormal)
 	b:SetUnderlined(underlined)
 	b:SetJustifyH('LEFT')
+	b:SetWidth(200)
 	b:SetText(text)
 	return b
 end
@@ -96,3 +96,4 @@ Header.SetLabel = Header.SetText
 Header.GetLabel = Header.GetText
 Header.right, Header.left = 12, 12
 Header.top, Header.bottom = 5, 5
+Header.width = 1.0

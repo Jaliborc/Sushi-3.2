@@ -151,11 +151,11 @@ function Card:Layout()
 	self.Title:ClearAllPoints()
 	self.Art:ClearAllPoints()
 
-	local titleHeight = self.Title:GetStringHeight() + 3
-	local textHeight = titleHeight + self.Text:GetStringHeight()
+	local titleHeight = self.Title:GetHeight() + 3
+	local textHeight = titleHeight + self.Text:GetHeight()
 
 	if isVertical then
-		self:SetSize(160, max(artHeight + textHeight + indicatorHeight + 31, 0))
+		self:SetSize(160, max(artHeight + textHeight + indicatorHeight + 36, 0))
 		self.Title:SetPoint('TOP', self.Art, 'BOTTOM', 0, -14)
 		self.Indicator:SetPoint('BOTTOM', 0, 6)
 		self.Art:SetPoint('TOP', 0, -8)

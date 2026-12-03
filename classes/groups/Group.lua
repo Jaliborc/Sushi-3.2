@@ -18,7 +18,7 @@ along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
 local Lib = LibStub('Sushi-3.3')
-local Group = Lib.Backdrop:NewSushi('Group', 1, 'Frame')
+local Group = Lib.Canvas:NewSushi('Group', 1, 'Frame')
 if not Group then return end
 
 
@@ -34,8 +34,8 @@ function Group:Construct()
 	return f
 end
 
-function Group:New(parent, children, backdrop)
-	local f = self:Super(Group):New(parent, backdrop)
+function Group:New(parent, children, art)
+	local f = self:Super(Group):New(parent, art)
 	f:SetSize(self.Size, self.Size)
 	f:SetChildren(children)
 	return f

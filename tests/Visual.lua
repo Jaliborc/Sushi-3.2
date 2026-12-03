@@ -157,30 +157,30 @@ end)
 local cards = {
 	{'Salmon Nigiri', 'Fresh salmon over rice.', function(art)
 		art:SetSize(74, 64)
-		art:Rect(20, 27, 34, 22, .95, .94, .84)
-		art:Circle(20, 38, 11, .95, .94, .84)
-		art:Circle(54, 38, 11, .95, .94, .84)
-		art:Rect(13, 19, 48, 16, 1, .56, .36)
+		art:Rect(20, 27, 20, 15, nil, .95, .94, .84)
+		art:Circle(9, 27, 43, 15, .95, .94, .84)
+		art:Circle(43, 27, 9, 15, .95, .94, .84)
+		art:Rect(13, 19, 13, 29, nil, 1, .56, .36)
 
 		for i = 0, 3 do
-			art:Rect(19 + i * 10, 19, 2, 16, 1, .86, .7, -25)
+			art:Rect(19 + i * 10, 19, 53 - i * 10, 29, -25, 1, .86, .7)
 		end
 	end, true},
 	{'Eel Maki', 'Conger eel and cucumber wrapped in nori.', function(art)
 		art:SetSize(74, 64)
-		art:Circle(37, 32, 25, .24, .42, .31)
-		art:Circle(37, 32, 20, .95, .94, .84)
-		art:Rect(28, 23, 18, 18, .85, .28, .36, 15)
-		art:Rect(38, 27, 7, 12, .62, .86, .42, 15)
+		art:Circle(12, 7, 12, 7, .24, .42, .31)
+		art:Circle(17, 12, 17, 12, .95, .94, .84)
+		art:Rect(28, 23, 28, 23, 15, .85, .28, .36)
+		art:Rect(38, 27, 29, 25, 15, .62, .86, .42)
 	end},
 	{'Tamago Nigiri', 'Sweet Japanese omelette.', function(art)
 		art:SetSize(74, 64)
-		art:Rect(20, 27, 34, 22, .95, .94, .84)
-		art:Circle(20, 38, 11, .95, .94, .84)
-		art:Circle(54, 38, 11, .95, .94, .84)
-		art:Rect(13, 19, 48, 18, 1, .83, .28)
-		art:Rect(13, 23, 48, 2, 1, .95, .55)
-		art:Rect(32, 19, 10, 30, .24, .42, .31)
+		art:Rect(20, 27, 20, 15, nil, .95, .94, .84)
+		art:Circle(9, 27, 43, 15, .95, .94, .84)
+		art:Circle(43, 27, 9, 15, .95, .94, .84)
+		art:Rect(13, 19, 13, 27, nil, 1, .83, .28)
+		art:Rect(13, 23, 13, 39, nil, 1, .95, .55)
+		art:Rect(32, 19, 32, 15, nil, .24, .42, .31)
 	end},
 }
 

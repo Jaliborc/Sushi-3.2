@@ -18,7 +18,7 @@ along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
 local Lib = LibStub('Sushi-3.3')
-local CardCheck = Lib.Card:NewSushi('CardCheck', 2, 'CheckButton')
+local CardCheck = Lib.Card:NewSushi('CardCheck', 1, 'CheckButton')
 if not CardCheck then return end
 
 
@@ -42,8 +42,8 @@ function CardCheck:ConstructIndicator()
 	return check
 end
 
-function CardCheck:New(parent, title, text, art, orientation, checked)
-	local b = self:Super(CardCheck):New(parent, title, text, art, orientation)
+function CardCheck:New(parent, title, text, art, orientation, checked, backdrop)
+	local b = self:Super(CardCheck):New(parent, title, text, art, orientation, backdrop)
 	b:SetChecked(checked)
 	return b
 end

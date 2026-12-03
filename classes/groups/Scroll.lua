@@ -103,11 +103,12 @@ function Scroll:GetScrollStep()
 end
 
 function Scroll:FitBackdrop()
-	local region = self:GetBackdropRegion()
+	local bg = self.Frames[1]
+	bg = bg and (bg.NineSlice and bg.NineSlice.Center or bg.Bg or bg) or self
 
 	self.Area:ClearAllPoints()
-	self.Area:SetPoint('TOPLEFT', region, 'TOPLEFT')
-	self.Area:SetPoint('BOTTOMRIGHT', region, 'BOTTOMRIGHT', -self.Gutter, 0)
+	self.Area:SetPoint('TOPLEFT', bg, 'TOPLEFT')
+	self.Area:SetPoint('BOTTOMRIGHT', bg, 'BOTTOMRIGHT', -self.Gutter, 0)
 end
 
 

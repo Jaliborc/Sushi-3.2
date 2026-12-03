@@ -18,7 +18,7 @@ along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
 local Lib = LibStub('Sushi-3.3')
-local Card = Lib.Clickable:NewSushi('Card', 2, 'Button')
+local Card = Lib.Clickable:NewSushi('Card', 1, 'Button')
 if not Card then return end
 
 
@@ -27,19 +27,18 @@ if not Card then return end
 function Card:Construct()
 	local b = self:Super(Card):Construct()
 
-	local wash = b:CreateTexture(nil, 'BACKGROUND')
-	wash:SetColorTexture(1,1,1, 0.06)
-	wash:SetAllPoints(b)
-	wash:Hide()
-
-	local art = Lib.Canvas(b)
-	art:SetBackdrop(b.ArtBackdrop)
-	art:EnableMouse(false)
-
 	local title = b:CreateFontString(nil, 'ARTWORK')
 	local text = b:CreateFontString(nil, 'ARTWORK', 'ObjectiveFont')
 	text:SetPoint('TOPLEFT', title, 'BOTTOMLEFT', 0, -3)
 	text:SetJustifyV('TOP')
+
+	local art = Lib.Canvas(b)
+	art:EnableMouse(false)
+
+	local wash = b:CreateTexture(nil, 'BACKGROUND')
+	wash:SetColorTexture(1,1,1, 0.06)
+	wash:SetAllPoints()
+	wash:Hide()
 
 	b.Wash, b.Art, b.Title, b.Text = wash, art, title, text
 	b.Indicator = b:ConstructIndicator()
@@ -67,13 +66,13 @@ function Card:ConstructIndicator()
 	return anchor
 end
 
-function Card:New(parent, title, text, art, orientation)
+function Card:New(parent, title, text, art, orientation, backdrop)
 	local b = self:Super(Card):New(parent)
 	b:UpdateState()
 	b:SetOrientation(orientation)
+	b:SetArt(art, backdrop)
 	b:SetText(title or '')
 	b:SetDescription(text)
-	b:SetArt(art)
 	return b
 end
 
@@ -107,13 +106,19 @@ function Card:GetDescription()
 	return self.Text:GetText()
 end
 
-function Card:SetArt(art)
-	self.Art:SetSource(art)
+function Card:SetArt(art, backdrop)
+	self.art = art
+	self.Art:SetArt(function(f)
+		if backdrop ~= false then
+			f:Template('BackdropTemplate', 0, 0, 0, 0, self.ArtBackdrop)
+		end
+		f:Draw(art)
+	end)
 	self:Layout()
 end
 
 function Card:GetArt()
-	return self.Art:GetSource()
+	return self.art
 end
 
 function Card:SetOrientation(orientation)

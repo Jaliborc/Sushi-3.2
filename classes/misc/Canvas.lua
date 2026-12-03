@@ -126,7 +126,7 @@ function Canvas:Rect(left,top, right,bottom, rotation, r,g,b,a)
 end
 
 function Canvas:Circle(left,top, right,bottom, r,g,b,a)
-	local region = self:Rect(left,top, right,bottom, nil,nil,nil, r,g,b,a)
+	local region = self:Rect(left,top, right,bottom, nil, r,g,b,a)
 	region:AddMaskTexture(region.Disk)
 	return region
 end
@@ -198,7 +198,6 @@ function Canvas:NewTexture()
 	texture:SetDesaturation(self:GetDesaturation())
 	texture:RemoveMaskTexture(texture.Disk)
 	texture:SetTextureSliceMargins(0,0,0,0)
-	texture:SetTexCoord(0,1,0,1)
 	return texture
 end
 
@@ -220,7 +219,8 @@ function Canvas:ApplyRegion(region, left,top, right,bottom, rotation, coords, r,
 		region:SetRotation(rotation and math.rad(rotation) or 0)
 	end
 
-	if coords and region.SetTexCoord then
+	if region.SetTexCoord then
+		coords = coords or Canvas.None
 		region:SetTexCoord(coords[1] or coords.left or 0, coords[2] or coords.right or 1,
 		                   coords[3] or coords.top or 0, coords[4] or coords.bottom or 1)
 	end
@@ -238,11 +238,6 @@ function Canvas:AnchorRegion(region, left,top, right,bottom)
 	region:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', -(right or 0), bottom or 0)
 	region:SetPoint('TOPLEFT', self, 'TOPLEFT', left or 0, -(top or 0))
 	region:Show()
-end
-
-function Canvas:GetBackdropArea()
-	local bg = self.Frames[1]
-	return bg and (bg.NineSlice and bg.NineSlice.Center or bg.Bg or bg) or self
 end
 
 function Canvas:SourceColor(r,g,b,a)

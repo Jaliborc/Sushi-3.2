@@ -38,18 +38,18 @@ function Icon:Construct()
 	return b
 end
 
-function Icon:New(parent, icon, text)
+function Icon:New(parent, art, text)
 	local b = self:Super(Icon):New(parent, text)
-	b:SetIcon(icon)
+	b:SetArt(art)
 	return b
 end
 
-function Icon:SetIcon(icon)
-	self.Icon:SetSource(icon)
+function Icon:SetArt(icon)
+	self.Icon:SetArt(icon)
 end
 
-function Icon:GetIcon()
-	return self.Icon:GetSource()
+function Icon:GetArt()
+	return self.Icon:GetArt()
 end
 
 Icon.WidthOff = 52

@@ -28,7 +28,6 @@
 	<Script file="edits\Money.lua"/>
 
 	<!-- Misc -->
-	<Script file="misc\Backdrop.lua"/>
 	<Script file="misc\Canvas.lua"/>
 	<Script file="misc\Color.lua"/>
 	<Script file="misc\Glowbox.lua"/>

@@ -62,7 +62,7 @@ end
 
 --[[ Properties ]]--
 
+Texted.MinWidth, Texted.WidthOff = 0, 0
 Texted.HighlightFont = 'GameFontHighlight'
 Texted.DisableFont = 'GameFontDisable'
 Texted.NormalFont = 'GameFontNormal'
-Texted.MinWidth = 0

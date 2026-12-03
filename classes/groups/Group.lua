@@ -18,7 +18,7 @@ along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
 local Lib = LibStub('Sushi-3.3')
-local Group = Lib.Backdrop:NewSushi('Group', 2, 'Frame')
+local Group = Lib.Backdrop:NewSushi('Group', 1, 'Frame')
 if not Group then return end
 
 
@@ -29,8 +29,8 @@ function Group:Construct()
 	f:SetScript('OnSizeChanged', f.OnSizeChanged)
 	f:SetScript('OnHide', f.ReleaseChildren)
 	f:SetScript('OnShow', f.UpdateChildren)
+	f.Children, f.Metrics = {}, {}
 	f.Content, f.Area = f,f
-	f.Children = {}
 	return f
 end
 
@@ -105,6 +105,7 @@ function Group:ReleaseChildren()
 		end
 	end
 
+	wipe(self.Metrics)
 	wipe(self.Children)
 end
 
@@ -120,72 +121,144 @@ end
 --[[ Layout ]]--
 
 function Group:Layout(force)
-	if self:CanLayout() or force then
-		self.limit = self:GetLimit()
-	else
-		return
-	end
-
-	local resizing, wrap = self:GetResizing(), self:GetWrap()
-	local areaWidth, areaHeight = self.Area:GetSize()
-	local w, h, x, y, count = 0, 0, 0, 0, 0
-
-	local function breakLine()
-		y = y + h
-		w = max(w, x)
-		h, x, count = 0, 0, 0
-	end
-
-	for i, child in self:IterateChildren() do
-		if child == self.Break then
-			breakLine()
-		elseif not child.absolute then
-			local top, left = child.top or 0, child.left or 0
-			local bottom, right = child.bottom or 0, child.right or 0
-			local width, height = child:GetSize()
-
-			if child.width then
-				width = max(width, child.width * areaWidth - left - right)
-				child:SetWidth(width)
-			end
-
-			if child.height then
-				height = max(height, child.height * areaHeight - top - bottom)
-				child:SetHeight(height)
-			end
-
-			if child.centered or child.centerX then
-				left = left + (areaWidth - width) / 2 - right
-			end
-
-			if child.centerY then
-				top = top + (areaHeight - height) / 2 - bottom
-			end
-
-			width, height = self:Orient(width + left + right, height + top + bottom)
-			top, left = self:Orient(top, left)
-
-			if (not wrap and self.limit and x + width > self.limit) or (wrap and count >= wrap) then
-				breakLine()
-			end
-
-			local a,b = self:Orient(x + left, y + top)
-			child:ClearAllPoints()
-			child:SetPoint('TOPLEFT', a, -b)
-
-			h = max(h, height)
-			x = x + width
-			count = count + 1
+	if not self.layouting and (force or self:CanLayout()) then
+		self.layouting = true
+		local ok, err = pcall(self.LayoutChildren, self)
+		self.layouting = nil
+		if not ok then
+			error(err, 0)
 		end
 	end
+end
 
-	x, y = self:Orient(max(x, w), y + h)
-	if resizing == 'BOTH' then
-		self.Content:SetSize(x, y)
-	elseif resizing == 'HORIZONTAL' then
-		self.Content:SetSize(x, max(y, areaHeight))
+function Group:LayoutChildren()
+	self.limit = self:GetLimit()
+
+	local orientation, resizing, wrap = self:GetFlow()
+	local setWidth = orientation == 'HORIZONTAL' and 'SetWidth' or 'SetHeight'
+	local setHeight = orientation == 'HORIZONTAL' and 'SetHeight' or 'SetWidth'
+
+	local areaWidth, areaHeight = self.Area:GetSize()
+	local maxWidth, maxHeight = self:Orient(areaWidth, areaHeight)
+
+	local separate = self.Content ~= self.Area
+	local fixedHeight = separate or resizing == orientation or not resizing
+	local fixedWidth = separate or resizing ~= 'BOTH' and resizing ~= orientation
+	local allocateHeight = fixedHeight and not wrap and not self.limit
+
+	local line, rowWidth, rowHeight = {}, 0, 0
+	local totalWidth, totalHeight = 0, 0
+
+	local function breakline(last)
+		if #line == 0 then return end
+
+		local heightForRow = last and totalHeight == 0 and fixedHeight and max(rowHeight, maxHeight) or rowHeight
+		local rowX = 0
+
+		for _, item in ipairs(line) do
+			local child = item.child
+			if item.fill then
+				child[setHeight](child, max(item.minimum, heightForRow * item.fill - item.top - item.bottom))
+				if child.CanLayout then
+					child:Layout()
+				end
+			end
+
+			local width, height = child:GetSize()
+			local w, h = self:Orient(width, height)
+			local top = item.top + (item.center and (heightForRow - h) / 2 - item.bottom or 0)
+			local x, y = self:Orient(rowX + item.left, totalHeight + top)
+
+			child:ClearAllPoints()
+			child:SetPoint('TOPLEFT', x, -y)
+
+			rowX = rowX + w + item.left + item.right
+			rowHeight = max(rowHeight, h + top + item.bottom)
+			
+			local metrics = self.Metrics[child]
+			metrics.width, metrics.height = width, height
+		end
+
+		totalWidth, totalHeight = max(totalWidth, rowX), totalHeight + rowHeight
+		rowWidth, rowHeight = 0, 0
+		wipe(line)
+	end
+
+	for _, child in self:IterateChildren() do
+		if child == self.Break then
+			breakline(false)
+		elseif not child.absolute then
+			local left, top = self:Orient(child.left or 0, child.top or 0)
+			local right, bottom = self:Orient(child.right or 0, child.bottom or 0)
+			local widthFill, heightFill = self:Orient(child.width, child.height)
+			local centerX, centerY = self:Orient(child.centered or child.centerX, child.centerY)
+			local width, height = child:GetSize()
+
+			local metrics = self.Metrics[child]
+			if not metrics then
+				metrics = {minWidth = width, minHeight = height}
+				self.Metrics[child] = metrics
+			else
+				if width ~= metrics.width then
+					metrics.minWidth = width
+				end
+				if height ~= metrics.height then
+					metrics.minHeight = height
+				end
+			end
+			local minWidth, minHeight = self:Orient(metrics.minWidth, metrics.minHeight)
+
+			if child.CanLayout then
+				local resizing = child:GetResizing()
+				local sized = child.Content == child.Area
+				local childFixedWidth, childFixedHeight = self:Orient(
+					not sized or resizing == 'VERTICAL',
+					not sized or resizing == 'HORIZONTAL')
+
+				minWidth = widthFill and childFixedWidth and fixedWidth and 1 or minWidth
+				minHeight = heightFill and childFixedHeight and allocateHeight and 1 or minHeight
+			end
+
+			if widthFill then
+				child[setWidth](child, fixedWidth and max(minWidth, widthFill * maxWidth - left - right) or minWidth)
+			end
+
+			if heightFill and allocateHeight then
+				child[setHeight](child, max(minHeight, heightFill * maxHeight - top - bottom))
+			end
+
+			if child.CanLayout then
+				child:Layout()
+			end
+
+			local w, h = self:Orient(child:GetSize())
+			minHeight = heightFill and minHeight or h
+			left = left + (centerX and (maxWidth - w) / 2 - right or 0)
+
+			local occupiedWidth = w + left + right
+			if (wrap and #line >= wrap) or (not wrap and self.limit and rowWidth + occupiedWidth > self.limit) then
+				breakline(false)
+			end
+
+			tinsert(line, {
+				minimum = minHeight, fill = heightFill, center = centerY,
+				left = left, right = right,
+				top = top, bottom = bottom,
+				child = child,
+			})
+
+			rowWidth, rowHeight = rowWidth + occupiedWidth, max(rowHeight, minHeight + top + bottom)
+		end
+	end
+	breakline(true)
+
+	local width, height = self:Orient(totalWidth, totalHeight)
+	if resizing == 'HORIZONTAL' then
+		self.Content:SetSize(width, self.height and not separate and areaHeight or max(height, areaHeight))
 	elseif resizing == 'VERTICAL' then
-		self.Content:SetSize(max(x, areaWidth), y)
+		self.Content:SetSize(self.width and not separate and areaWidth or max(width, areaWidth), height)
+	elseif resizing == 'BOTH' then
+		self.Content:SetSize(width, height)
 	end
 end
 

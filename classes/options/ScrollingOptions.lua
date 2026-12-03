@@ -30,15 +30,14 @@ function Scroll:New(category, subcategory)
 		f.Title = Lib.Header(f, '', GameFontHighlightHuge, 6)
 		f.Title:SetPoint('TOPRIGHT', -17, -22)
 		f.Title:SetPoint('TOPLEFT', 7, -22)
+
+		f.Area:SetPoint('BOTTOMRIGHT', -f.Gutter, -2)
+		f.Area:SetPoint('TOPLEFT', f.Title, 'BOTTOMLEFT', 0,-6)
+		f.Area.ScrollBar:SetPoint('BOTTOMLEFT', f.Area, 'BOTTOMRIGHT', 6, 13)
+		f.Area.ScrollBar:SetPoint('TOPLEFT', f.Area, 'TOPRIGHT', 6, -8)
+
 		f:SetAllPoints()
 	end)
-end
-
-function Scroll:FitBackdrop()
-	self.Area.ScrollBar:SetPoint('BOTTOMLEFT', self.Area, 'BOTTOMRIGHT', 6, 13)
-	self.Area.ScrollBar:SetPoint('TOPLEFT', self.Area, 'TOPRIGHT', 6, -8)
-	self.Area:SetPoint('BOTTOMRIGHT', -self.Gutter, -2)
-	self.Area:SetPoint('TOPLEFT', 0, -51)
 end
 
 
@@ -57,4 +56,5 @@ end
 
 local Options = Lib.OptionsGroup
 Scroll.CreatePanel, Scroll.Open, Scroll.GetCategory = Options.CreatePanel, Options.Open, Options.GetCategory
+Scroll.FitBackdrop = nop
 Scroll.Gutter = 22

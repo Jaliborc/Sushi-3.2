@@ -86,6 +86,13 @@ function Backdrop:SetBackdrop(backdrop)
 
 		self.pool, self.bg = pool, bg
 		self.Pools[template] = pool
+	elseif isTable then
+		if backdrop.margin then
+			self.Bg:SetTextureSliceMargins(backdrop.margin.left or 1, backdrop.margin.top or 1, backdrop.margin.right or 1, backdrop.margin.bottom or 1)
+		end
+
+		self.Bg:SetVertexColor((backdrop.color or HIGHLIGHT_FONT_COLOR):GetRGBA())
+		self.Bg:SetDesaturation(backdrop.desaturation or 1)
 	end
 
 	(self.bg or self.Bg):SetPoint('BOTTOMRIGHT', padding.right or 0, -(padding.bottom or 0));

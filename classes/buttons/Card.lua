@@ -30,15 +30,15 @@ function Card:Construct()
 	local wash = b:CreateTexture(nil, 'BACKGROUND')
 	wash:SetColorTexture(1,1,1, 0.06)
 	wash:SetAllPoints(b)
+	wash:Hide()
 
 	local art = Lib.Canvas(b)
 	art:SetBackdrop(b.ArtBackdrop)
 	art:EnableMouse(false)
 
 	local title = b:CreateFontString(nil, 'ARTWORK')
-	local text = b:CreateFontString(nil, 'ARTWORK', 'GameFontHighlightSmall')
+	local text = b:CreateFontString(nil, 'ARTWORK', 'ObjectiveFont')
 	text:SetPoint('TOPLEFT', title, 'BOTTOMLEFT', 0, -3)
-	text:SetTextColor(0.82, 0.82, 0.82)
 	text:SetJustifyV('TOP')
 
 	b.Wash, b.Art, b.Title, b.Text = wash, art, title, text

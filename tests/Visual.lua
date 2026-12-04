@@ -212,7 +212,7 @@ Sushi.ScrollingOptions(Panel, 'Scrolling Options'):SetChildren(function(group)
 	local set = group:Add('Group')
 	set:SetKeys {left = 10, bottom = 20}
 	set:SetBackdrop {atlas='options_frame_child', padding={top=3,bottom=3,right=3,left=3}}
-	set:SetFlow('HORIZONTAL', 'HORIZONTAL')
+	set:SetFlow('HORIZONTAL', 'BOTH')
 	set:SetChildren(function(set)
 		for i, card in ipairs(cards) do
 			set:Add('CardCheck', card[1], card[2], card[3], 'VERTICAL', card[4])

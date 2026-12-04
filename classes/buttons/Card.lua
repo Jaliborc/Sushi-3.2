@@ -29,6 +29,7 @@ function Card:Construct()
 
 	local title = b:CreateFontString(nil, 'ARTWORK')
 	local text = b:CreateFontString(nil, 'ARTWORK', 'ObjectiveFont')
+	text:SetPoint('TOPRIGHT', title, 'BOTTOMRIGHT', 0, -3)
 	text:SetPoint('TOPLEFT', title, 'BOTTOMLEFT', 0, -3)
 	text:SetJustifyV('TOP')
 
@@ -122,6 +123,8 @@ function Card:GetArt()
 end
 
 function Card:SetOrientation(orientation)
+	self.width = orientation == 'HORIZONTAL' and 1.0
+	self.height = orientation == 'VERTICAL' and 1.0
 	self.orientation = orientation
 	self:Layout()
 end
@@ -147,30 +150,27 @@ function Card:Layout()
 	local textWidth = max(40, isVertical and 140 or (292 - artWidth - indicatorWidth))
 	local justify = isVertical and 'CENTER' or 'LEFT'
 
+	self.Art:ClearAllPoints()
+	self.Title:ClearAllPoints()
+	self.Indicator:ClearAllPoints()
+
 	self.Title:SetJustifyH(justify)
 	self.Title:SetWidth(textWidth)
 	self.Text:SetJustifyH(justify)
 	self.Text:SetWidth(textWidth)
 
-	self.Indicator:ClearAllPoints()
-	self.Title:ClearAllPoints()
-	self.Art:ClearAllPoints()
-
-	local titleHeight = self.Title:GetHeight() + 3
-	local textHeight = titleHeight + self.Text:GetHeight()
-
+	local textHeight = self.Title:GetStringHeight() + 3 + self.Text:GetStringHeight()
 	if isVertical then
-		self:SetSize(160, max(artHeight + textHeight + indicatorHeight + 36, 0))
+		self:SetSize(160, artHeight + textHeight + indicatorHeight + 36)
 		self.Title:SetPoint('TOP', self.Art, 'BOTTOM', 0, -14)
 		self.Indicator:SetPoint('BOTTOM', 0, 6)
 		self.Art:SetPoint('TOP', 0, -8)
-		self.height = 1.0
 	else
 		self:SetSize(320, max(artHeight, textHeight, indicatorHeight) + 17)
-		self.Title:SetPoint('LEFT', self, 'LEFT', artWidth + 26, titleHeight / 2 - 8)
+		self.Title:SetPoint('RIGHT', self.Indicator, 'LEFT', -4, 8)
+		self.Title:SetPoint('LEFT', self.Art, 'RIGHT', 8, 8)
 		self.Indicator:SetPoint('RIGHT', -12, 0)
 		self.Art:SetPoint('LEFT', 12, 0)
-		self.width = 1.0
 	end
 end
 

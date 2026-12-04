@@ -31,8 +31,7 @@ end
 
 function Canvas:New(parent, art, width,height)
 	local f = self:Super(Canvas):New(parent)
-	f:SetSize(width or height or self.Size, height or width or self.Size)
-	f:SetArt(art)
+	f:SetArt(art, width,height)
 	return f
 end
 
@@ -44,19 +43,12 @@ end
 
 --[[ API ]]--
 
-function Canvas:SetArt(art)
-	local atlas = type(art) == 'string' and not self.TemplateInfo(art) and self.AtlasInfo(art)
-	if atlas then
-		self:SetSize(atlas.width, atlas.height)
-	end
+function Canvas:SetArt(art, width,height)
+	local atlas = type(art) == 'string' and not self.TemplateInfo(art) and self.AtlasInfo(art) or self.None
 
 	self:Clear()
+	self:SetSize(width or atlas.width or self.Size, height or width or atlas.height or self.Size)
 	self:Draw(art)
-	self.art = art
-end
-
-function Canvas:GetArt()
-	return self.art
 end
 
 function Canvas:SetDesaturation(amount)
@@ -105,13 +97,14 @@ function Canvas:Draw(source, ...)
 
 	if type(source) == 'table' then
 		local padding = source.padding or Canvas.None
+		local color = (source.color or HIGHLIGHT_FONT_COLOR):GetRGBA()
 		local right, bottom = -(padding.right or 0), -(padding.bottom or 0)
 		local left, top = -(padding.left or 0), -(padding.top or 0)
-		local region
 
-		if source.atlas or source.texture then
-			local r,g,b,a = (source.color or HIGHLIGHT_FONT_COLOR):GetRGBA()
-			return (source.atlas and self.Atlas or self.Texture)(self, source.atlas or source.texture, left,top, right,bottom, nil, r,g,b,a, nil, source.margin);
+		if source.atlas then
+			return self:Atlas(source.atlas, left,top, right,bottom, r,g,b,a)
+		elseif source.texture then
+			return self:Texture(source.texture, left,top, right,bottom, nil, source.margin, nil, r,g,b,a)
 		else
 			return self:Template(source.template or 'BackdropTemplate', left,top, right,bottom, source)
 		end
@@ -165,7 +158,7 @@ function Canvas:Template(name, left,top, right,bottom, options)
 	local pool = self.Pools[name] or CreateFramePool('Frame', UIParent, name)
 	local region = pool:Acquire()
 	region:SetParent(self)
-	region:SetFrameLevel(self:GetFrameLevel())
+	region:SetFrameLevel(self:GetFrameLevel()-1)
 	region.__pool = pool
 
 	if name == 'BackdropTemplate' then
@@ -198,6 +191,8 @@ function Canvas:NewTexture()
 	texture:SetDesaturation(self:GetDesaturation())
 	texture:RemoveMaskTexture(texture.Disk)
 	texture:SetTextureSliceMargins(0,0,0,0)
+	texture:SetTexCoord(0,1,0,1)
+	texture:SetRotation(0)
 	return texture
 end
 
@@ -215,12 +210,11 @@ end
 function Canvas:ApplyRegion(region, left,top, right,bottom, rotation, coords, r,g,b,a)
 	region:SetDrawLayer('BACKGROUND', max(-8, min(#self.Regions-8, 7)))
 
-	if region.SetRotation then
-		region:SetRotation(rotation and math.rad(rotation) or 0)
+	if rotation and region.SetRotation then
+		region:SetRotation(math.rad(rotation))
 	end
 
-	if region.SetTexCoord then
-		coords = coords or Canvas.None
+	if coords and region.SetTexCoord then
 		region:SetTexCoord(coords[1] or coords.left or 0, coords[2] or coords.right or 1,
 		                   coords[3] or coords.top or 0, coords[4] or coords.bottom or 1)
 	end

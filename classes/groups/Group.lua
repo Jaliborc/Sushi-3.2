@@ -34,9 +34,10 @@ function Group:Construct()
 	return f
 end
 
-function Group:New(parent, children, art)
-	local f = self:Super(Group):New(parent, art)
+function Group:New(parent, children)
+	local f = self:Super(Group):New(parent)
 	f:SetSize(self.Size, self.Size)
+	f:SetCall('OnResize', f.Layout)
 	f:SetChildren(children)
 	return f
 end
@@ -158,9 +159,11 @@ function Group:LayoutChildren()
 		for _, item in ipairs(line) do
 			local child = item.child
 			if item.fill then
+				local _, before = self:Orient(child:GetSize())
 				child[setHeight](child, max(item.minimum, heightForRow * item.fill - item.top - item.bottom))
-				if child.CanLayout then
-					child:Layout()
+				local _, after = self:Orient(child:GetSize())
+				if before ~= after and child.FireCalls then
+					child:FireCalls('OnResize')
 				end
 			end
 
@@ -227,11 +230,13 @@ function Group:LayoutChildren()
 				child[setHeight](child, max(minHeight, heightFill * maxHeight - top - bottom))
 			end
 
-			if child.CanLayout then
-				child:Layout()
+			local w, h = child:GetSize()
+			if child.FireCalls and (widthFill or heightFill and allocateHeight) and (w ~= width or h ~= height) then
+				child:FireCalls('OnResize')
+				w, h = child:GetSize()
 			end
 
-			local w, h = self:Orient(child:GetSize())
+			w, h = self:Orient(w, h)
 			minHeight = heightFill and minHeight or h
 			left = left + (centerX and (maxWidth - w) / 2 - right or 0)
 

@@ -31,13 +31,14 @@ function Header:Construct()
 
 	b.Line = b:CreateTexture()
 	b.Line:SetAtlas('Options_HorizontalDivider', true)
-	b:SetScript('OnSizeChanged', b.OnSizeChanged)
+	b:SetScript('OnSizeChanged', b.OnResize)
 	b:SetFontString(string)
 	return b
 end
 
 function Header:New(parent, text, font, underlined)
 	local b = self:Super(Header):New(parent)
+	b:SetCall('OnResize', b.OnResize)
 	b:SetNormalFontObject(font or GameFontNormal)
 	b:SetUnderlined(underlined)
 	b:SetJustifyH('LEFT')
@@ -49,7 +50,7 @@ end
 
 --[[ Events ]]--
 
-function Header:OnSizeChanged()
+function Header:OnResize()
 	self:GetFontString():SetWidth(self:GetWidth())
 	self:SetHeight(self:GetTextHeight() + (self:IsUnderlined() and 3 or 0))
 	self:GetSize() -- not sure why, but prevents a client sizing bug
@@ -60,12 +61,12 @@ end
 
 function Header:SetText(text)
 	self:Super(Header):SetText(text)
-	self:OnSizeChanged()
+	self:OnResize()
 end
 
 function Header:SetNormalFontObject(font)
 	self:Super(Header):SetNormalFontObject(font or GameFontNormal)
-	self:OnSizeChanged()
+	self:OnResize()
 end
 
 function Header:SetUnderlined(offset)
@@ -74,7 +75,7 @@ function Header:SetUnderlined(offset)
 	self.Line:SetShown(offset)
 	self.Line:SetPoint('BOTTOMLEFT', off, -off)
 	self.Line:SetPoint('BOTTOMRIGHT', 0, -off)
-	self:OnSizeChanged()
+	self:OnResize()
 end
 
 function Header:IsUnderlined()

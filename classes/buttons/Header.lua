@@ -42,7 +42,7 @@ function Header:New(parent, text, font, underlined)
 	b:SetNormalFontObject(font or GameFontNormal)
 	b:SetUnderlined(underlined)
 	b:SetJustifyH('LEFT')
-	b:SetWidth(200)
+	b:SetWidth(300)
 	b:SetText(text)
 	return b
 end

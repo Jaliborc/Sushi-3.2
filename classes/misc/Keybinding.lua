@@ -30,9 +30,9 @@ function Keybinding:Construct()
 	f.ReleaseBindings = f.Release
 	f.Release, f.OnEnter, f.OnLeave = nil
 
-	f:SetScript('OnEvent', f.OnBindingEvent)
 	f:SetScript('OnShow', f.OnBindingShow)
 	f:SetScript('OnHide', f.OnBindingHide)
+	f:SetScript('OnEvent', f.OnBindingEvent)
 	f:SetScript('OnKeyDown', f.OnBindingInput)
 	f:SetScript('OnGamePadButtonDown', f.OnBindingInput)
 
@@ -83,7 +83,7 @@ function Keybinding:Reset()
 		self.highlightHandle:Unregister()
 	end
 
-	local handles = self.cbrHandles -- template container we must save
+	local handles = self.cbrHandles -- blizzard container we must save
 	self:Super(Keybinding):Reset()
 	self.cbrHandles = handles
 end
@@ -229,16 +229,18 @@ function Keybinding:ApplyBinding(slot, key)
 		local context = C_KeyBindings.GetBindingContextForAction and C_KeyBindings.GetBindingContextForAction(action)
 		local first, second = GetBindingKey(action, nil, context)
 		local old = select(slot, first, second)
-		if old == key then return end
-		if key and not SetBinding(key, action, context) then return end
-		if old then
+
+		if old == key or (key and not SetBinding(key, action, context)) then
+			return
+		elseif old then
 			SetBinding(old, nil, context)
 		end
-		-- WoW appends newly bound keys. Move the secondary key behind the new primary.
+
 		if slot == 1 and key and second and second ~= key then
 			SetBinding(second, nil, context)
 			SetBinding(second, action, context)
 		end
+
 		SaveBindings(GetCurrentBindingSet())
 		self:RefreshBindings()
 	end

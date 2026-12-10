@@ -123,6 +123,7 @@ main { max-width: 1760px; margin: 0 auto; padding: 0 3.15%; }
 .family-dropdowns { --family: #407b86; --family-tint: #eaf5f6; --family-border: #bedce1; }
 .family-editboxes { --family: #82619e; --family-tint: #f4eff8; --family-border: #ddcce8; }
 .family-groups { --family: #50795d; --family-tint: #edf5eb; --family-border: #c9dfc9; }
+.family-settings { --family: #7a6173; --family-tint: #f5eef3; --family-border: #e2cfdd; }
 .family-miscellaneous { --family: #617383; --family-tint: #edf2f6; --family-border: #cbd8e2; }
 .node { position: absolute; pointer-events: auto; width: 126px; height: 40px; padding: 0 5px 0 8px; background: var(--family-tint); border: 1px solid var(--family-border); border-radius: 7px; box-shadow: 0 2px 3px #2c34420d; color: #262a35; font-size: 15px; font-weight: 670; letter-spacing: -.025em; white-space: nowrap; }
 .node.long-name { font-size: 13.5px; }

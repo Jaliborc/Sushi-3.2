@@ -1,8 +1,9 @@
-import reference from './reference.js'
+import reference from './reference-3.3.js'
+import reference32 from './reference.js'
 import historicalReference from './historical-reference.js'
 
-const latestVersion = '3.2'
-const references = new Map([[latestVersion, reference], ...Object.entries(historicalReference)])
+const latestVersion = '3.3'
+const references = new Map([[latestVersion, reference], ['3.2', reference32], ...Object.entries(historicalReference)])
 const classes = new Map()
 const relationships = new Map()
 let version
@@ -29,8 +30,10 @@ const versionButton = $('version-button')
 const versionMenu = $('version-menu')
 const nodeWidth = 126
 const nodeHeight = 40
-const plotWidth = Number($('edges').getAttribute('width'))
-const plotHeight = Number($('edges').getAttribute('height'))
+const defaultPlotWidth = 1194
+const defaultPlotHeight = 628
+let plotWidth
+let plotHeight
 const maxScale = 2.8
 const minScale = .18
 const frameTypePages = {
@@ -193,7 +196,7 @@ function updateCamera() {
 function fitGraph() {
   const { clientWidth: width, clientHeight: height } = viewport
   if (!width || !height) return
-  const graphWidth = version === '3.0' ? 1062 : plotWidth
+  const graphWidth = plotWidth
   camera.scale = Math.min((width - 28) / graphWidth, (height - 26) / plotHeight, 1.45)
   camera.x = (width - graphWidth * camera.scale) / 2
   camera.y = (height - plotHeight * camera.scale) / 2
@@ -607,6 +610,14 @@ function loadVersion(nextVersion) {
   edges = data.edges
   families = data.families
   root = data.root ?? 'Base'
+  plotWidth = data.width ?? (version === '3.0' ? 1062 : defaultPlotWidth)
+  plotHeight = data.height ?? defaultPlotHeight
+  const edgeLayer = $('edges')
+  edgeLayer.setAttribute('width', plotWidth)
+  edgeLayer.setAttribute('height', plotHeight)
+  edgeLayer.setAttribute('viewBox', `0 0 ${plotWidth} ${plotHeight}`)
+  world.style.width = plotWidth + 'px'
+  world.style.height = plotHeight + 'px'
   family = null
   edgeFilter = 'all'
   search.value = ''

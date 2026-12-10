@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
-local Header = LibStub('Sushi-3.3').Clickable:NewSushi('Header', 1, 'Button')
+local Header = LibStub('Sushi-3.3').Clickable:NewSushi('Header', 2, 'Button')
 if not Header then return end
 
 
@@ -49,6 +49,12 @@ end
 
 
 --[[ Events ]]--
+
+function Header:OnClick(mouse)
+	if self:GetCalls('OnClick') or self:GetCalls('OnInput') then
+		self:Super(Header):OnClick(mouse)
+	end
+end
 
 function Header:OnResize()
 	self:GetFontString():SetWidth(self:GetWidth())

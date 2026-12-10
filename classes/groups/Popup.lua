@@ -139,9 +139,10 @@ function Popup:New(input)
 	end
 
 	local f = self:Super(Popup):New(UIParent)
-	f.id, f.edit, f.money, f.item, f.sound = id, info.editBox, info.moneyInput or info.money, info.item, info.close
+	f.id, f.edit, f.money, f.item, f.stackCount, f.sound = id, info.editBox, info.moneyInput or info.money, info.item, info.stackCount, info.close
 	f.button1, f.button2, f.moneyInput, f.hideOnEscape = info.button1, info.button2, info.moneyInput, f.hideOnEscape
 	f.text = (info.text or '') .. (not f.moneyInput and f.money and ('|n'..GetMoneyString(f.money, true)) or '')
+
 	f:SetBackdrop{template = 'DialogBorderDarkTemplate', padding = {top = 10, bottom = 10}}
 	f:SetCall('OnAccept', info.OnAccept)
 	f:SetCall('OnCancel', info.OnCancel)
@@ -168,7 +169,7 @@ function Popup:Populate()
 	end
 
 	if self.item then
-		self:AddItem(self.item)
+		self:AddItem(self.item, tonumber(self.stackCount))
 	end
 
 	if self.edit then
@@ -198,27 +199,43 @@ function Popup:Populate()
 	end
 end
 
-function Popup:AddItem(item)
+function Popup:AddItem(item, count)
 	local id, _, _, _, texture = (GetItemInfoInstant or C_Item.GetItemInfoInstant)(item)
 	local canvas = self:Add('Canvas', nil, 160, 40)
 	canvas.centered = true
-	canvas:Texture([[Interface\QuestFrame\UI-QuestItemNameFrame]], 29, -10, 140, 60)
+	canvas:Texture([[Interface\QuestFrame\UI-QuestItemNameFrame]], 29, -10, -9, -10)
 	canvas:SetCall('OnEnter', function()
-		GameTooltip:SetOwner(canvas, 'ANCHOR_BOTTOMRIGHT')
-		GameTooltip:SetHyperlink(select(2, (GetItemInfo or C_Item.GetItemInfo(item))))
+		local _, link, _, _, _, _, _, _, _, _, price = (GetItemInfo or C_Item.GetItemInfo)(item)
+		if link then
+			GameTooltip:SetOwner(canvas, 'ANCHOR_BOTTOMRIGHT')
+
+			if (price or 0) > 0 and (count or 1) > 1 then
+				GameTooltip:SetHyperlink(link, nil, nil, true)
+				GameTooltip:AddLine(SELL_PRICE .. ': ' .. GetMoneyString(price * count, true), 1, 1, 1)
+				GameTooltip:Show()
+			else
+				GameTooltip:SetHyperlink(link)
+			end
+		end
 	end)
 
-	local label = canvas:Text(RETRIEVING_ITEM_INFO, 46, 0, GameFontHighlight, 112, 40, 'LEFT')
-	local icon = canvas:Texture(texture or 134400, 0, 1, 37, 37)
+	local calls = canvas.calls
+	local icon = canvas:Texture(texture or 134400, 0, 1, 123, 2)
+	local label = canvas:Text(RETRIEVING_ITEM_INFO, 46, 0, GameFontHighlight, 112, 'LEFT')
+	label:SetPoint('BOTTOMLEFT', canvas, 'BOTTOMLEFT', 46, 0)
+
+	if count ~= nil then
+		local stack = canvas:Text(tostring(count), nil, nil, NumberFontNormal, nil, 'RIGHT')
+		stack:ClearAllPoints()
+		stack:SetPoint('BOTTOMRIGHT', icon, 'BOTTOMRIGHT', -3, 2)
+	end
 
 	if id then
 		Item:CreateFromItemID(id):ContinueOnItemLoad(function()
-			if not released then
-				local name, _, quality, _, _, _, _, _, _, texture = (GetItemInfo or C_Item.GetItemInfo)(item)
-				if name then
-					label:SetText(ITEM_QUALITY_COLORS[quality].hex .. name .. '|r')
-					icon:SetTexture(texture)
-				end
+			local name, _, quality, _, _, _, _, _, _, texture = (GetItemInfo or C_Item.GetItemInfo)(item)
+			if name and canvas.calls == calls then
+				label:SetText(ITEM_QUALITY_COLORS[quality].hex .. name .. '|r')
+				icon:SetTexture(texture)
 			end
 		end)
 	end

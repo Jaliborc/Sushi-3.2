@@ -179,6 +179,11 @@ main { max-width: 1760px; margin: 0 auto; padding: 0 3.15%; }
 .inspector-content h3:first-child { margin-top: 0; }
 .inspector-content pre { margin: 5px 0 14px; padding: 11px; border: 1px solid #e8e3df; border-radius: 7px; background: #f8f6f3; white-space: pre-wrap; overflow-wrap: anywhere; font: .825rem/1.55 var(--mono); }
 .inspector-content pre code { font-size: inherit; }
+.inspector-content pre .token.comment { color: #626661; }
+.inspector-content pre .token.keyword { color: #893744; font-weight: 600; }
+.inspector-content pre .token.string { color: #376244; }
+.inspector-content pre :is(.token.number, .token.boolean) { color: #89501c; }
+.inspector-content pre .token.function { color: #3d5486; }
 .widget-preview { display: block; max-width: 100%; max-height: 230px; object-fit: contain; object-position: left center; border-radius: 6px; }
 .api-table { margin: 0 0 16px; border: 1px solid #e9e5de; border-radius: 7px; overflow: hidden; }
 .api-table > div { padding: 7px 8px; }

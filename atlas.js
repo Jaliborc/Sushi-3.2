@@ -382,6 +382,7 @@ function renderClass(node) {
   details.setAttribute('aria-labelledby', 'tab-' + currentTab)
   if (currentTab === 'docs') {
     details.innerHTML = node.doc
+    if (window.Prism?.languages.lua) window.Prism.highlightAllUnder(details)
   } else {
     renderClassRelationships(nodeLinks)
   }

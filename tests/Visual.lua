@@ -135,6 +135,9 @@ Sushi.Glowbox(header2, 'This is a glow box.', 'TOP', 0,-30)
 
 
 -- Options Panels
+local demoKeys = {'CTRL-SHIFT-F10'}
+local cwd = debugstack(1, 1, 0):gsub('\\', '/'):match('(Interface/AddOns/[^%]]-/)Visual%.lua')
+
 local options = Sushi.OptionsGroup(Panel, 'Options Group')
 options:SetSubtitle('Parented to an existing frame if you wish. Remove parent to create your own category.')
 options:SetChildren(function(group)
@@ -152,6 +155,25 @@ options:SetChildren(function(group)
 	slider:SetCall('OnInput', function(slider, value)
 		print('Demo slider is now ' .. tostring(value))
 	end)
+
+	group:Add('Header', 'Canvas', GameFontHighlight, true):SetKeys {top = 20, bottom = 8}
+	group:Add('Canvas', {
+		flipbook = cwd .. 'BouncingMaki.tga',
+		columns = 4, rows = 4, fps = 16,
+	}, 64, 64):SetKeys {left = 10}
+
+
+	group:Add('Header', 'Keybindings', GameFontHighlight, true):SetKeys {top = 20, bottom = 8}
+	group:Add('Keybinding', 'TOGGLESHEATH')
+	group:Add('Keybinding', {
+		label = 'Custom demo binding',
+		get = function(slot)
+			return demoKeys[slot]
+		end,
+		set = function(slot, key)
+			demoKeys[slot] = key
+		end,
+	})
 end)
 
 local cards = {

@@ -61,7 +61,7 @@ function Canvas:SetDesaturation(amount)
 end
 
 function Canvas:GetDesaturation()
-	return self.desaturation or 1
+	return self.desaturation or 0
 end
 
 function Canvas:Clear()
@@ -69,7 +69,15 @@ function Canvas:Clear()
 		frame.__pool:Release(frame)
 	end
 
-	for i, region in ipairs(self.Regions) do
+	for _, region in ipairs(self.Regions) do
+		if region.Animation then
+			region.Animation:Stop()
+		end
+
+		if region.Disk then
+			region:RemoveMaskTexture(region.Disk)
+		end
+
 		region:Hide()
 	end
 
@@ -97,11 +105,13 @@ function Canvas:Draw(source, ...)
 
 	if type(source) == 'table' then
 		local padding = source.padding or Canvas.None
-		local color = (source.color or HIGHLIGHT_FONT_COLOR):GetRGBA()
+		local r,g,b,a = (source.color or HIGHLIGHT_FONT_COLOR):GetRGBA()
 		local right, bottom = -(padding.right or 0), -(padding.bottom or 0)
 		local left, top = -(padding.left or 0), -(padding.top or 0)
 
-		if source.atlas then
+		if source.flipbook then
+			return self:FlipBook(source, left,top, right,bottom, r,g,b,a)
+		elseif source.atlas then
 			return self:Atlas(source.atlas, left,top, right,bottom, r,g,b,a)
 		elseif source.texture then
 			return self:Texture(source.texture, left,top, right,bottom, nil, source.margin, nil, r,g,b,a)
@@ -111,17 +121,20 @@ function Canvas:Draw(source, ...)
 	end
 end
 
+function Canvas:Circle(left,top, right,bottom, r,g,b,a)
+	local region = self:Rect(left,top, right,bottom, nil, r,g,b,a)
+	region.Disk = region.Disk or self:CreateMaskTexture()
+	region.Disk:SetTexture([[Interface\CharacterFrame\TempPortraitAlphaMask]])
+	region.Disk:SetAllPoints(region)
+	region:AddMaskTexture(region.Disk)
+	return region
+end
+
 function Canvas:Rect(left,top, right,bottom, rotation, r,g,b,a)
 	local texture = self:NewTexture()
 	texture:SetColorTexture(self:SourceColor(r,g,b,a))
 
 	return self:ApplyRegion(texture, left,top, right,bottom, rotation)
-end
-
-function Canvas:Circle(left,top, right,bottom, r,g,b,a)
-	local region = self:Rect(left,top, right,bottom, nil, r,g,b,a)
-	region:AddMaskTexture(region.Disk)
-	return region
 end
 
 function Canvas:Texture(path, left,top, right,bottom, coords, margins, rotation, r,g,b,a)
@@ -140,14 +153,38 @@ function Canvas:Atlas(name, left,top, right,bottom, r,g,b,a, rotation)
 	return self:ApplyRegion(region, left,top, right,bottom, rotation, nil, r,g,b,a)
 end
 
+function Canvas:FlipBook(source, left,top, right,bottom, r,g,b,a)
+	local region = self:NewTexture()
+	region:SetTexture(source.flipbook)
+
+	local animation = region.Animation
+	if not region.Animation then
+		animation = region:CreateAnimationGroup()
+		animation.FlipBook = animation:CreateAnimation('FlipBook')
+		animation:SetLooping('REPEAT')
+		region.Animation = animation
+	end
+
+	local frames = source.frames or source.columns * source.rows
+	animation.FlipBook:SetDuration(frames / (source.fps or 8))
+	animation.FlipBook:SetFlipBookColumns(source.columns)
+	animation.FlipBook:SetFlipBookRows(source.rows)
+	animation.FlipBook:SetFlipBookFrames(frames)
+	animation:Play()
+
+	self:ApplyRegion(region, left,top, right,bottom, nil, nil, r,g,b,a)
+	return region
+end
+
 function Canvas:Text(text, x,y, font, width, justifyH,justifyV)
 	local string = self:NewFontString()
-	string:SetText(text or '')
+	string:ClearAllPoints()
 	string:SetPoint('TOPLEFT', self, 'TOPLEFT', x or 0, -(y or 0))
 	string:SetFontObject(font or GameFontNormal)
+	string:SetText(text or '')
 	string:SetJustifyH(justifyH or 'CENTER')
 	string:SetJustifyV(justifyV or 'MIDDLE')
-	string:SetWidth(width or self:GetStringWidth())
+	string:SetWidth(width or string:GetStringWidth())
 	string:Show()
 
 	tinsert(self.Regions, string)
@@ -181,15 +218,10 @@ function Canvas:NewTexture()
 	local texture = self.Textures[self.numTextures]
 	if not texture then
 		texture = self:CreateTexture()
-		texture.Disk = self:CreateMaskTexture()
-		texture.Disk:SetTexture([[Interface\CharacterFrame\TempPortraitAlphaMask]])
-		texture.Disk:SetAllPoints(texture)
-
 		self.Textures[self.numTextures] = texture
 	end
 
 	texture:SetDesaturation(self:GetDesaturation())
-	texture:RemoveMaskTexture(texture.Disk)
 	texture:SetTextureSliceMargins(0,0,0,0)
 	texture:SetTexCoord(0,1,0,1)
 	texture:SetRotation(0)
@@ -229,6 +261,7 @@ function Canvas:ApplyRegion(region, left,top, right,bottom, rotation, coords, r,
 end
 
 function Canvas:AnchorRegion(region, left,top, right,bottom)
+	region:ClearAllPoints()
 	region:SetPoint('BOTTOMRIGHT', self, 'BOTTOMRIGHT', -(right or 0), bottom or 0)
 	region:SetPoint('TOPLEFT', self, 'TOPLEFT', left or 0, -(top or 0))
 	region:Show()

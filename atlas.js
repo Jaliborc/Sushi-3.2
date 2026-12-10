@@ -609,7 +609,7 @@ function loadVersion(nextVersion) {
   version = nextVersion
   nodes = data.nodes
   edges = data.edges
-  families = data.families
+  families = [...data.families].sort((a, b) => Number(a === 'Miscellaneous') - Number(b === 'Miscellaneous'))
   root = data.root ?? 'Base'
   plotWidth = data.width ?? (version === '3.0' ? 1062 : defaultPlotWidth)
   plotHeight = data.height ?? defaultPlotHeight

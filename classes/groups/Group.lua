@@ -68,7 +68,7 @@ function Group:UpdateChildren(force)
 	if self:CanLayout() or force then
 		self:ReleaseChildren()
 		self:FireCalls('OnChildren')
-		self:Layout()
+		self:Layout(force)
 	end
 end
 

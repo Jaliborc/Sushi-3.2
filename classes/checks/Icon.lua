@@ -29,29 +29,34 @@ function Icon:Construct()
 
 	local normal = b:GetNormalTexture()
 	normal:ClearAllPoints()
-	normal:SetPoint('BOTTOMRIGHT', icon, 10, -10)
-	normal:SetDrawLayer('OVERLAY')
 
 	b.Icon = icon
-	b:SetHeight(45)
-	b:GetFontString():SetPoint('LEFT', 52, 1)
 	return b
 end
 
-function Icon:New(parent, art, text)
+function Icon:New(parent, art, text, width,height)
 	local b = self:Super(Icon):New(parent, text)
-	b:SetArt(art)
+	b:SetArt(art, width,height)
 	return b
 end
 
-function Icon:SetArt(icon)
-	self.Icon:SetArt(icon)
+function Icon:SetArt(art, width,height)
+	local icon = self.Icon
+	icon:SetArt(art, width,height)
+
+	local w,h = icon:GetSize()
+	local x,y = max(10, 16 - w / 10), max(10, 16 - h / 10)
+	icon:SetPoint('LEFT', 2, y / 2 - 3)
+
+	self.WidthOff = w + x + 5
+	self:GetFontString():SetPoint('LEFT', self.WidthOff, 1)
+	self:GetNormalTexture():SetPoint('BOTTOMRIGHT', icon, x, -y)
+	self:SetSize(max(self.MinWidth, self:GetTextWidth() + self.WidthOff), max(26, h + y - 2))
 end
 
 function Icon:GetArt()
 	return self.Icon:GetArt()
 end
 
-Icon.WidthOff = 52
 Icon.bottom = 10
 Icon.top = 2

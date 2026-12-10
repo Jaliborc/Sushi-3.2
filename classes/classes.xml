@@ -29,8 +29,9 @@
 
 	<!-- Misc -->
 	<Script file="misc\Canvas.lua"/>
+	<Script file="misc\Keybinding.lua"/>
 	<Script file="misc\Color.lua"/>
-	<Script file="misc\Glowbox.lua"/>
+	<Script file="misc\GlowBox.lua"/>
 	<Script file="misc\Slider.lua"/>
 
 	<!-- Groups -->

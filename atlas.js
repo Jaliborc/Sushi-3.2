@@ -49,7 +49,7 @@ const camera = { x: 0, y: 0, scale: 1, fitted: true }
 const pointers = new Map()
 let moved = false
 let family = null
-let edgeFilter = 'all'
+let edgeFilter = 'inheritance'
 let selected
 let currentTab = 'docs'
 let matches = []
@@ -620,7 +620,7 @@ function loadVersion(nextVersion) {
   world.style.width = plotWidth + 'px'
   world.style.height = plotHeight + 'px'
   family = null
-  edgeFilter = 'all'
+  edgeFilter = 'inheritance'
   search.value = ''
   closeSearch()
 

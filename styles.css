@@ -177,7 +177,7 @@ main { max-width: 1760px; margin: 0 auto; padding: 0 3.15%; }
 .inspector-content p code, .inspector-content dd code { padding: 2px 4px; border-radius: 4px; background: #f4f1ef; color: #533f3b; }
 .inspector-content h3 { margin: 15px 0 7px; color: #323640; font-size: .87rem; font-weight: 700; }
 .inspector-content h3:first-child { margin-top: 0; }
-.inspector-content pre { margin: 5px 0 14px; padding: 11px; border: 1px solid #e8e3df; border-radius: 7px; background: #f8f6f3; white-space: pre-wrap; overflow-wrap: anywhere; font: .825rem/1.55 var(--mono); }
+.inspector-content pre { margin: 5px 0 14px; padding: 11px 8px; border: 1px solid #e8e3df; border-radius: 7px; background: #f8f6f3; white-space: pre-wrap; overflow-wrap: anywhere; font: .825rem/1.55 var(--mono); }
 .inspector-content pre code { font-size: inherit; }
 .inspector-content pre .token.comment { color: #626661; }
 .inspector-content pre .token.keyword { color: #893744; font-weight: 600; }

@@ -17,7 +17,7 @@ You should have received a copy of the GNU General Public License
 along with Sushi. If not, see <http://www.gnu.org/licenses/>.
 --]]
 
-local Keybinding = LibStub('Sushi-3.3').Labeled:NewSushi('Keybinding', 3, 'Frame', 'KeyBindingFrameBindingTemplate', true)
+local Keybinding = LibStub('Sushi-3.3').Labeled:NewSushi('Keybinding', 1, 'Frame', 'KeyBindingFrameBindingTemplate', true)
 if not Keybinding then return end
 
 
@@ -269,4 +269,3 @@ end
 --[[ Properties ]]--
 
 Keybinding.LabelFont = 'GameFontHighlight'
-Keybinding.left = -16

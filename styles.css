@@ -184,6 +184,8 @@ main { max-width: 1760px; margin: 0 auto; padding: 0 3.15%; }
 .inspector-content pre .token.string { color: #376244; }
 .inspector-content pre :is(.token.number, .token.boolean) { color: #89501c; }
 .inspector-content pre .token.function { color: #3d5486; }
+.widget-showcase { display: grid; place-items: center; padding: 14px; background: #232830; border-radius: 7px; }
+.widget-showcase img { height: auto; object-position: center; }
 .widget-preview { display: block; max-width: 100%; max-height: 230px; object-fit: contain; object-position: left center; border-radius: 6px; }
 .api-table { margin: 0 0 16px; border: 1px solid #e9e5de; border-radius: 7px; overflow: hidden; }
 .api-table > div { padding: 7px 8px; }

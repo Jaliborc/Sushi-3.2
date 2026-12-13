@@ -52,6 +52,10 @@ Each time Sushi renders the panel, it runs the function you passed to `SetChildr
 
 You don't need to worry about positioning or managing frame states.
 
+![](https://cdn.jsdelivr.net/gh/Jaliborc/Sushi-3.2@gh-pages/preview/3.3/dungeon-companion-westfall.webp)
+
 ## :warning: Reminder
 
 If you use Sushi in your addon, please list it as a dependency on CurseForge. It's a big help! :+1:
+
+

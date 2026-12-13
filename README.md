@@ -1,47 +1,57 @@
 ![](https://cdn.jsdelivr.net/gh/Jaliborc/Sushi-3.2@gh-pages/preview/3.3-westfall.webp)
-
 [![News](http://img.shields.io/badge/news-patreon-ff424d)](https://www.patreon.com/jaliborc)
 [![Donate](http://img.shields.io/badge/donate-paypal-0079C1)](https://www.paypal.me/jaliborc)
 [![Community](http://img.shields.io/badge/community-discord-5865F2)](https://bit.ly/discord-jaliborc)
 
 # Sushi-3.3 :sushi:
-Sushi is a GUI framework for the game World of Warcraft, designed to be:
-* Completely object oriented.
-* Versatile and easily extendable.
-* A taint-free alternative to frequently used objects (for example, dropdowns)
-* Similar to Blizzard's API and hence, easy to learn.
+Sushi is an object-oriented UI library for World of Warcraft addons. Use it to build anything from a single dropdown to a scrolling settings panel. Its widgets support familiar Blizzard methods like `SetPoint` and `SetWidth`, and groups can lay out their children automatically.
 
-Requires [LibStub](https://www.wowace.com/projects/libstub) and [Poncho-2.0](https://github.com/jaliborc/poncho-2.0).
+**[Explore the Sushi documentation](https://jaliborc.github.io/Sushi-3.2/)** to see the widgets in game, browse the class hierarchy, and find methods, callbacks and Lua examples.
 
-## How to Use
-For instance, imagine you wish to create a dropdown choice menu. To do so, you can simply call the `Sushi.Choice` class:
-````lua
-local myMenu = LibStub('Sushi-3.3').Choice(MyParent)
-myMenu:SetPoint('CENTER')
+:bulb: Requires [LibStub](https://www.wowace.com/projects/libstub) and [Poncho-2.0](https://github.com/jaliborc/poncho-2.0).
 
-myMenu:SetLabel('My Awesome Dropdown')
-myMenu:AddChoice('Salmon')
-myMenu:AddChoice('Grouper')
-myMenu:AddChoice('None')
+## Getting Started
+As an example, the [Choice](https://jaliborc.github.io/Sushi-3.2/#DropChoice) widget lets the player choose one option from a list. Here's the home port selector from the fishing journal above:
 
-myMenu:SetCall('OnInput', function(self, value)
-	if value == 'None' then
-		print('Not hungry?')
-	else
-		print('You cannot have it.')
-	end
+```lua
+local Sushi = LibStub('Sushi-3.3')
+local port = Sushi.Choice(UIParent, 'Home port', 'ratchet')
+port:SetPoint('LEFT')
+port:AddChoices {
+	{key = 'ratchet', text = 'Ratchet'},
+	{key = 'bay', text = 'Booty Bay'},
+	{key = 'harbor', text = 'Menethil Harbor'},
+}
+
+port:SetCall('OnInput', function(self, key)
+	print('Home port:', self:GetText())
+	print('Selected key:', key)
 end)
-````
+```
 
-:bulb: Three things of note in this snippet:
-* Functionality is available as methods, never as attributes.  
-* `SetCall` work much alike the native `SetScript`, except it is a method defined by the library. Multiple functions can be assigned to a single event.
-* If you release the frame `myMenu`, all attributes assigned to it and properties modified trough class methods will be cleared.
+The third argument, `'ratchet'`, selects the initial port. When the player chooses **Booty Bay**, the dropdown displays that name and passes `'bay'` to `OnInput`. You can store the key in your addon settings even if you translate the display text.
 
-## Available Classes
-Each class is defined in it's own `.lua` file under the `\classes` directory. The library contains classes to display buttons, checkbuttons, dropdowns, editboxes, sliders, static popups, automatic layouts and more. Read the [Class Reference](https://github.com/Jaliborc/Sushi-3.0/wiki) for further details.
+Use `SetCall` to register a callback. You can register several callbacks for the same event. When you're done with the widget, call `port:Release()` to clear its callbacks and return it to a shared pool for reuse.
 
-No class makes use of native code that can generate taint. For example, the  [Dropdown](https://github.com/Jaliborc/Sushi-3.0/wiki/Dropdown) frame implementation does not make use of the `UIDropDownMenu` API.
+## Building a Settings Panel
+[Group](https://jaliborc.github.io/Sushi-3.2/#Group) is a powerfull class that automatically manages and arranges different frames.  
+[ScrollingOptions](https://jaliborc.github.io/Sushi-3.2/#ScrollingOptions) is a  variant of `Group` that registers itself as a page under **Settings → AddOns** and displays a scrollbar when its controls no longer fit:
 
-## :warning: Reminder!
-If you use this library, please list it as one of your dependencies in the CurseForge admin system. It's a big help! :+1:
+```lua
+local Sushi = LibStub('Sushi-3.3')
+local trackPools = true
+
+Sushi.ScrollingOptions('Fishing Journal'):SetChildren(function(panel)
+	local check = panel:Add('Check', 'Track fishing pools')
+	check:SetCall('OnInput', function(_, checked) trackPools = checked end)
+	check:SetChecked(trackPools)
+end)
+```
+
+Each time Sushi renders the panel, it runs the function you passed to `SetChildren`. Here, `panel:Add` places a checkbox and `SetChecked` sets its state from `trackPools`. When the player toggles the checkbox, `OnInput` updates `trackPools` so the next time the panel opens, it remembers their choice.
+
+You don't need to worry about positioning or managing frame states.
+
+## :warning: Reminder
+
+If you use Sushi in your addon, please list it as a dependency on CurseForge. It's a big help! :+1:

@@ -25,11 +25,6 @@ if not Keybinding then return end
 
 function Keybinding:Construct()
 	local f = self:Super(Keybinding):Construct()
-	f.DefaultWidth, f.DefaultHeight = f:GetSize()
-	f.ReparentBindingsToInputBlocker = nop
-	f.ReleaseBindings = f.Release
-	f.Release, f.OnEnter, f.OnLeave = nil
-
 	f:SetScript('OnShow', f.OnBindingShow)
 	f:SetScript('OnHide', f.OnBindingHide)
 	f:SetScript('OnEvent', f.OnBindingEvent)
@@ -44,6 +39,15 @@ function Keybinding:Construct()
 
 	f:SetCaptureSlot(nil)
 	return f
+end
+
+function Keybinding:Bind(f)
+	f.ReleaseBindings = f.Release
+	f.Release, f.OnEnter, f.OnLeave = nil
+	f.ReparentBindingsToInputBlocker = nop
+	f.DefaultWidth, f.DefaultHeight = f:GetSize()
+
+	return setmetatable(f, self)
 end
 
 function Keybinding:New(parent, action)

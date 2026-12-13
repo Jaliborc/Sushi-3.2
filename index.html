@@ -6,10 +6,10 @@
   <meta name="description" content="Explore the classes, inheritance and widget relationships in the Sushi-3.3 World of Warcraft UI library.">
   <meta name="theme-color" content="#fcfaf8">
   <title>Sushi documentation</title>
-  <link rel="stylesheet" href="./styles.css?v=2">
+  <link rel="stylesheet" href="./styles.css?v=3">
   <script defer data-manual src="./vendor/prism/prism-core.js"></script>
   <script defer src="./vendor/prism/prism-lua.js"></script>
-  <script type="module" src="./atlas.js?v=2"></script>
+  <script type="module" src="./atlas.js?v=3"></script>
 </head>
 <body>
   <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -59,7 +59,7 @@
     </div>
 
     <div class="workspace">
-      <section class="graph" aria-label="Class graph">
+      <section class="graph" aria-label="Class explorer">
         <div class="graph-toolbar">
           <div class="search">
             <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
@@ -72,6 +72,10 @@
             <button type="button" data-filter="all" aria-pressed="false">All<span class="wide-label"> links</span></button>
             <button type="button" data-filter="inheritance" aria-pressed="true"><i class="line-sample" aria-hidden="true"></i> Inherits</button>
             <button type="button" data-filter="composition" aria-pressed="false"><i class="line-sample dashed" aria-hidden="true"></i> Uses</button>
+          </div>
+          <div class="view-modes" role="group" aria-label="Class view">
+            <button type="button" data-view="map" aria-controls="viewport" aria-pressed="true">Map</button>
+            <button type="button" data-view="gallery" aria-controls="gallery" aria-pressed="false">Gallery</button>
           </div>
         </div>
 
@@ -98,6 +102,10 @@
         </div>
 
         <div id="families" class="families" role="group" aria-label="Highlight a class family"></div>
+        <div id="gallery" class="gallery" role="region" aria-label="Class gallery" tabindex="0" hidden>
+          <div id="gallery-grid" class="gallery-grid"></div>
+          <p id="gallery-empty" class="gallery-empty" hidden></p>
+        </div>
       </section>
 
       <div id="inspector-resizer" class="inspector-resizer" role="separator" aria-label="Class reference width" aria-orientation="vertical" aria-controls="inspector" tabindex="0"></div>
@@ -107,7 +115,7 @@
           <svg class="icon" aria-hidden="true"><use id="inspector-icon" href="#i-file"></use></svg>
           <span id="inspector-label">Class reference</span>
         </div>
-        <div id="inspector-heading" class="inspector-heading"></div>
+        <div id="inspector-heading" class="inspector-heading" tabindex="-1"></div>
         <div class="inspector-tabs" role="tablist" aria-label="Class details">
           <button id="tab-docs" role="tab" aria-selected="true" aria-controls="details" type="button">Documentation</button>
           <button id="tab-links" role="tab" aria-selected="false" aria-controls="details" tabindex="-1" type="button">Relationships <span id="link-count"></span></button>

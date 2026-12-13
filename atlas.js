@@ -13,6 +13,7 @@ let families
 let root
 const nodeViews = new Map()
 const edgeViews = new Map()
+const galleryViews = new Map()
 const $ = id => document.getElementById(id)
 const svgNS = 'http://www.w3.org/2000/svg'
 const viewport = $('viewport')
@@ -26,6 +27,8 @@ const search = $('class-search')
 const results = $('search-results')
 const familyBar = $('families')
 const filterBar = document.querySelector('.edge-filters')
+const viewModes = document.querySelector('.view-modes')
+const gallery = $('gallery')
 const versionButton = $('version-button')
 const versionMenu = $('version-menu')
 const nodeWidth = 126
@@ -50,6 +53,7 @@ const pointers = new Map()
 let moved = false
 let family = null
 let edgeFilter = 'inheritance'
+let galleryMode = false
 let selected
 let currentTab = 'docs'
 let matches = []
@@ -184,6 +188,85 @@ function updateGraph() {
   for (const button of filterBar.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(edgeFilter === button.dataset.filter))
   }
+  for (const [id, card] of galleryViews) {
+    card.setAttribute('aria-pressed', String(!activeEdge && selected.id === id))
+  }
+}
+
+function buildGallery() {
+  const grid = $('gallery-grid')
+  const template = create('template')
+  galleryViews.clear()
+  grid.replaceChildren()
+
+  for (const node of [...nodes].sort((a, b) => a.id.localeCompare(b.id))) {
+    template.innerHTML = node.doc
+    const image = template.content.querySelector('img.widget-preview[src]')
+    if (!image) continue
+
+    const card = create('button', 'gallery-card ' + familyClass(node.family))
+    card.type = 'button'
+    card.setAttribute('aria-labelledby', 'gallery-name-' + node.id)
+    const preview = create('span', 'gallery-preview')
+    preview.append(image)
+    const name = create('span', 'gallery-name')
+    name.id = 'gallery-name-' + node.id
+    name.append(familyDot(), node.id)
+    card.append(preview, name)
+    card.addEventListener('click', () => openGalleryClass(node.id))
+    grid.append(card)
+    galleryViews.set(node.id, card)
+  }
+}
+
+function updateGallery() {
+  const query = search.value.trim().toLowerCase()
+  const previews = []
+  for (const [id, card] of galleryViews) {
+    const node = classes.get(id)
+    const score = resultScore(node, query)
+    card.hidden = score === 3
+    if (!card.hidden) previews.push({ node, score })
+  }
+  matches = previews.sort((a, b) => a.score - b.score).map(match => match.node)
+  const empty = $('gallery-empty')
+  empty.hidden = matches.length > 0
+  empty.textContent = galleryViews.size ? 'No matching classes with previews' : 'No class previews for this version'
+}
+
+function openGalleryClass(id, focusCard = false) {
+  selectNode(id)
+  if (!$('inspector-resizer').offsetWidth) {
+    heading.focus({ preventScroll: true })
+    heading.scrollIntoView({ block: 'center' })
+  } else if (focusCard) {
+    galleryViews.get(id).focus()
+  }
+}
+
+function bindViewModes() {
+  viewModes.addEventListener('click', event => {
+    const button = event.target.closest('[data-view]')
+    if (!button || button.getAttribute('aria-pressed') === 'true') return
+    galleryMode = button.dataset.view === 'gallery'
+    for (const option of viewModes.children) {
+      option.setAttribute('aria-pressed', String(option === button))
+    }
+    viewport.hidden = filterBar.hidden = familyBar.hidden = galleryMode
+    gallery.hidden = !galleryMode
+    closeSearch()
+    if (galleryMode) {
+      for (const attribute of ['role', 'aria-controls', 'aria-expanded', 'aria-autocomplete']) {
+        search.removeAttribute(attribute)
+      }
+      updateGallery()
+    } else {
+      search.setAttribute('role', 'combobox')
+      search.setAttribute('aria-controls', 'search-results')
+      search.setAttribute('aria-expanded', 'false')
+      search.setAttribute('aria-autocomplete', 'list')
+    }
+  })
 }
 
 function updateCamera() {
@@ -328,7 +411,7 @@ function restoreSelection() {
 
 function showClass(id) {
   selectNode(id)
-  ensureNodeVisible(classes.get(id))
+  if (!galleryMode) ensureNodeVisible(classes.get(id))
 }
 
 function directionLabel(edge, id) {
@@ -426,7 +509,7 @@ function renderInspector() {
 
 function closeSearch() {
   results.hidden = true
-  search.setAttribute('aria-expanded', 'false')
+  if (!galleryMode) search.setAttribute('aria-expanded', 'false')
   search.removeAttribute('aria-activedescendant')
 }
 
@@ -440,6 +523,12 @@ function resultScore(node, query) {
 }
 
 function renderSearch() {
+  if (galleryMode) {
+    updateGallery()
+    gallery.scrollTop = 0
+    announce(matches.length ? matches.length + ' matching previews' : $('gallery-empty').textContent)
+    return
+  }
   const query = search.value.trim().toLowerCase()
   if (!query) {
     matches = []
@@ -477,6 +566,13 @@ function chooseResult(id) {
 }
 
 function navigateSearch(event) {
+  if (galleryMode) {
+    if (event.key === 'Enter' && matches.length) {
+      event.preventDefault()
+      openGalleryClass(matches[0].id, true)
+    }
+    return
+  }
   if (event.key === 'Escape') {
     closeSearch()
     return
@@ -544,6 +640,7 @@ function bindGraph() {
   })
 
   new ResizeObserver(() => {
+    if (viewport.hidden) return
     const next = { width: viewport.clientWidth, height: viewport.clientHeight }
     if (!size || camera.fitted) {
       fitGraph()
@@ -635,7 +732,9 @@ function bindInspectorResize() {
 
 function bindSearch() {
   search.addEventListener('input', renderSearch)
-  search.addEventListener('focus', renderSearch)
+  search.addEventListener('focus', () => {
+    if (!galleryMode) renderSearch()
+  })
   search.addEventListener('keydown', navigateSearch)
   results.addEventListener('click', event => {
     const option = event.target.closest('[data-node]')
@@ -697,6 +796,10 @@ function loadVersion(nextVersion) {
   $('commit-link').textContent = data.commit.slice(0, 7)
   $('commit-link').href = data.repository + '/commit/' + data.commit
   buildGraph()
+  buildGallery()
+  updateGallery()
+  gallery.scrollTop = 0
+  camera.fitted = true
   fitGraph()
   restoreSelection()
 }
@@ -780,6 +883,7 @@ function main() {
   $('commit-link').title = 'Source commit'
   bindVersions()
   bindGraph()
+  bindViewModes()
   bindInspector()
   bindInspectorResize()
   bindSearch()

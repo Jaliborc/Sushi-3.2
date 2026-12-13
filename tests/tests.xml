@@ -1,4 +1,4 @@
 <Ui>
-  <Script file="Visual.lua"/>
+  <Script file="Demo.lua"/>
   <Script file="Unit.lua"/>
 </Ui>

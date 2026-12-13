@@ -202,9 +202,6 @@ local schools = {
 	{name = 'Fire', text = 'Ignite your foes.', icon = 'Spell_Fire_FlameBolt'},
 }
 
--- Find the sample texture next to this file, even when Sushi is embedded.
-local folder = debugstack(1, 1, 0):gsub('\\', '/'):match('(Interface/AddOns/.-/)Visual%.lua')
-
 local artwork = Sushi.ScrollingOptions(gallery, 'Cards and Canvas')
 artwork:SetChildren(function(panel)
 	panel:Add('Header', 'Canvas', GameFontNormalLarge, true).top = 20
@@ -215,12 +212,14 @@ artwork:SetChildren(function(panel)
 		group:Add('Canvas', skill, 250, 76):SetKeys {left = 20, top = 10}
 	end)
 
-	if folder then
+	local proc = 'UI-HUD-ActionBar-Proc-Loop-Flipbook'
+	if C_Texture.GetAtlasInfo(proc) then
 		panel:Add('Header', 'Animated Canvas', GameFontNormalLarge, true).top = 16
-		panel:Add('Canvas', {
-			flipbook = folder .. 'BouncingMaki.tga',
-			columns = 4, rows = 4, fps = 16,
-		}, 72, 72).left = 12
+		panel:Add('Canvas', function(art)
+			art:Texture(icons .. 'Trade_Fishing', 10, 10, 10, 10)
+			local glow = art:FlipBook {columns = 5, rows = 6, fps = 30}
+			glow:SetAtlas(proc)
+		end, 70, 70).left = 12
 	end
 
 	panel:Add('Header', 'Card', GameFontNormalLarge, true).top = 16

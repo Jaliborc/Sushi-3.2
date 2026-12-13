@@ -76,7 +76,13 @@ main { max-width: 1760px; margin: 0 auto; padding: 0 3.15%; }
   height: calc(100svh - 199px);
   max-height: 1000px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(310px, 26.9vw, 420px);
+  --inspector-min-width: 310px;
+  --graph-min-width: 390px;
+  grid-template-columns: minmax(0, 1fr) 0 clamp(
+    var(--inspector-min-width),
+    var(--inspector-width, min(26.9vw, 420px)),
+    calc(100% - var(--graph-min-width))
+  );
   border: 1px solid #dedddb;
   border-radius: 13px;
   background: var(--white);
@@ -150,6 +156,27 @@ main { max-width: 1760px; margin: 0 auto; padding: 0 3.15%; }
 .family-button:hover, .family-button[aria-pressed="true"] { background: var(--family-tint); border-color: var(--family-border); color: var(--ink); }
 .family-dot { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--family); }
 
+.inspector-resizer {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 16px;
+  cursor: col-resize;
+  touch-action: none;
+  outline-offset: -2px;
+}
+.inspector-resizer::before {
+  content: "";
+  width: 4px;
+  height: 32px;
+  border-radius: 3px;
+  background: var(--soft);
+}
+.inspector-resizer:is(:hover, :focus-visible, .is-resizing)::before { background: var(--accent); }
+.workspace:has(.inspector-resizer.is-resizing) { user-select: none; }
+
 .inspector { border-left: 1px solid var(--line); border-radius: 0 13px 13px 0; overflow: hidden; background: white; }
 .inspector-label { padding: 17px 20px; min-height: 57px; display: flex; align-items: center; gap: 9px; color: #535e6d; font-size: .875rem; font-weight: 620; border-bottom: 1px solid #eceae7; }
 .inspector-label .icon { width: 17px; height: 17px; color: var(--accent); }
@@ -221,6 +248,7 @@ main { max-width: 1760px; margin: 0 auto; padding: 0 3.15%; }
 
 @media (max-width: 860px) {
   .workspace { grid-template-columns: minmax(0, 1fr); height: auto; max-height: none; }
+  .inspector-resizer { display: none; }
   .graph-toolbar { border-radius: 13px 13px 0 0; }
   .viewport { flex: none; height: clamp(350px, 61vw, 490px); }
   .inspector { border-left: 0; border-top: 1px solid var(--line); border-radius: 0 0 13px 13px; }

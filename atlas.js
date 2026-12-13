@@ -581,6 +581,58 @@ function bindInspector() {
   })
 }
 
+function bindInspectorResize() {
+  const handle = $('inspector-resizer')
+  const workspace = handle.parentElement
+  const styles = getComputedStyle(workspace)
+  const min = parseFloat(styles.getPropertyValue('--inspector-min-width'))
+  const graphMin = parseFloat(styles.getPropertyValue('--graph-min-width'))
+  const max = () => workspace.clientWidth - graphMin
+  let drag
+
+  function updateValue() {
+    if (!handle.offsetWidth) {
+      if (drag && handle.hasPointerCapture(drag.id)) handle.releasePointerCapture(drag.id)
+      return
+    }
+    const width = inspector.offsetWidth
+    handle.setAttribute('aria-valuemin', min)
+    handle.setAttribute('aria-valuemax', max())
+    handle.setAttribute('aria-valuenow', width)
+    handle.setAttribute('aria-valuetext', width + ' pixels')
+  }
+
+  function setWidth(width) {
+    workspace.style.setProperty('--inspector-width', Math.max(min, Math.min(max(), width)) + 'px')
+    updateValue()
+  }
+
+  handle.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || drag) return
+    drag = { id: event.pointerId, x: event.clientX, width: inspector.offsetWidth }
+    handle.setPointerCapture(drag.id)
+    handle.classList.add('is-resizing')
+  })
+  handle.addEventListener('pointermove', event => {
+    if (drag?.id === event.pointerId && handle.offsetWidth) setWidth(drag.width + drag.x - event.clientX)
+  })
+  handle.addEventListener('lostpointercapture', event => {
+    if (drag?.id !== event.pointerId) return
+    drag = null
+    handle.classList.remove('is-resizing')
+  })
+  handle.addEventListener('keydown', event => {
+    const width = inspector.offsetWidth
+    const widths = { ArrowLeft: width + 24, ArrowRight: width - 24, Home: min, End: max() }
+    if (!Object.hasOwn(widths, event.key)) return
+    event.preventDefault()
+    setWidth(widths[event.key])
+  })
+
+  new ResizeObserver(updateValue).observe(workspace)
+  updateValue()
+}
+
 function bindSearch() {
   search.addEventListener('input', renderSearch)
   search.addEventListener('focus', renderSearch)
@@ -729,6 +781,7 @@ function main() {
   bindVersions()
   bindGraph()
   bindInspector()
+  bindInspectorResize()
   bindSearch()
   loadVersion(versionFromUrl())
   window.addEventListener('hashchange', restoreSelection)

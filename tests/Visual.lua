@@ -1,246 +1,283 @@
+-- Feel free to use this file or copy and adapt any of these examples for your own addons!
+
 if not WoWUnit or WoWUnit:HasGroup('Sushi-3.3') then return end
 
 local Sushi = LibStub('Sushi-3.3')
-local Panel = CreateFrame('Frame', nil, SettingsPanel)
-Panel:Hide()
+local icons = 'Interface/Icons/'
 
-Settings.RegisterAddOnCategory(
-	Settings.RegisterCanvasLayoutCategory(Panel, 'Sushi-3.3'))
+-- OptionsGroup registers a page under Settings > AddOns.
+local gallery = Sushi.OptionsGroup('Sushi-3.3')
+gallery:SetTitle('Sushi-3.3  -  Widget gallery')
+gallery:SetSubtitle('Try the controls here, then open the subcategories for more examples.')
+gallery:SetFooter('Demo only. Changes last until you reload the UI.')
 
--- Header
-local title = Sushi.Header(Panel, 'Widget Examples', GameFontHighlightHuge, true)
-title:SetPoint('TOPRIGHT', -17, -22)
-title:SetPoint('TOPLEFT', 7, -22)
 
--- Buttons
-local helpButton = Sushi.HelpButton(Panel)
-helpButton:SetTip('Help', 'An help button.')
-helpButton:SetPoint('TOPLEFT', 10, -66)
-helpButton:SetText('Hello')
+-- Buttons and feedback -------------------------------------------------------
 
-local redButton = Sushi.RedButton(Panel, 'Red Button')
-redButton:SetPoint('LEFT', helpButton, 'RIGHT', 5, 0)
-redButton:SetCall('OnClick', function()
-	Sushi.Popup {text = 'This Popup has an alert and an item.', item = 12784, button1 = OKAY, whileDead = 1, showAlert = 1, exclusive = 1}
+-- Sushi widgets are frames. Create them with a parent and anchor them as usual.
+local buttons = Sushi.Header(gallery, 'Buttons and popups', GameFontNormalLarge, true)
+buttons:SetPoint('TOPLEFT', 12, -80)
+buttons:SetPoint('TOPRIGHT', -12, -80)
+
+local start = Sushi.RedButton(gallery, 'Start fishing')
+start:SetPoint('TOPLEFT', buttons, 'BOTTOMLEFT', 0, -16)
+
+local reset = Sushi.GrayButton(gallery, 'Reset catch')
+reset:SetPoint('LEFT', start, 'RIGHT', 10, 0)
+
+local help = Sushi.HelpButton(gallery)
+help:SetPoint('LEFT', reset, 'RIGHT', 8, 0)
+help:SetTooltip('HelpButton', 'Click to show or hide a Glowbox.')
+
+local tip = Sushi.Glowbox(help, 'Start fishing adds a fish to your catch. Reset catch opens a confirmation popup.', 'LEFT', 24, 0)
+help:SetCall('OnClick', function()
+	tip:SetShown(not tip:IsShown())
+end)
+
+local count = 0
+local catch = Sushi.OnyxButton(gallery, 'Fish caught: 0')
+catch:SetPoint('TOPLEFT', start, 'BOTTOMLEFT', 0, -16)
+catch:SetTooltip('OnyxButton', 'Click to toggle the gold focus border.')
+catch:SetCall('OnClick', function(button)
+	button:SetFocus(not button:IsFocused())
+end)
+
+local function setCatch(value)
+	count = value
+	catch:SetText('Fish caught: ' .. count)
+end
+
+start:SetCall('OnClick', function()
+	setCatch(count + 1)
+end)
+
+reset:SetCall('OnClick', function()
 	Sushi.Popup {
-		id = 'Unit Test', text = 'This has money.', button1 = OKAY, button2 = CANCEL, whileDead = 1,
-		moneyInput = 123456,
-		OnAccept = function(_, value)
-			print('Money popup accepted ' .. value .. ' copper')
-		end
+		text = 'Reset your catch of ' .. count .. ' fish?',
+		icon = icons .. 'Trade_Fishing',
+		button1 = RESET, button2 = CANCEL,
+		OnAccept = function() setCatch(0) end,
 	}
 end)
 
-local grayButton = Sushi.GrayButton(Panel, 'Gray Button')
-grayButton:SetPoint('LEFT', redButton, 'RIGHT', 5, 0)
 
--- Checks
-local check = Sushi.Check(Panel, 'Check Button')
-check:SetPoint('LEFT', grayButton, 'RIGHT', 5, 0)
+-- Menus ----------------------------------------------------------------------
 
-local check2 = Sushi.Check(Panel)
-check2:SetText('A really long disabled button')
-check2:SetPoint('TOPLEFT', 10, -92)
-check2:SetEnabled(false)
-check2:SetChecked(true)
+local menus = Sushi.Header(gallery, 'DropChoice and Dropdown', GameFontNormalLarge, true)
+menus:SetPoint('TOPLEFT', buttons, 'BOTTOMLEFT', 0, -115)
+menus:SetPoint('TOPRIGHT', buttons, 'BOTTOMRIGHT', 0, -115)
 
-local color = Sushi.ColorPicker(Panel, 'Color Picker', CreateColor(1,0,0, 1))
-color:SetPoint('TOPLEFT', check, 'BOTTOMLEFT', 0, -5)
+local port = Sushi.DropChoice(gallery, 'Home port', 'ratchet')
+port:SetPoint('TOPLEFT', menus, 'BOTTOMLEFT', 0, -36)
+port:AddChoices {
+	{key = 'ratchet', text = 'Ratchet'},
+	{key = 'bay', text = 'Booty Bay'},
+	{key = 'harbor', text = 'Menethil Harbor'},
+}
 
-local expand = Sushi.ExpandCheck(Panel, 'Expand Check')
-expand:SetPoint('LEFT', check, 'RIGHT', 5, 0)
-
-local icon = Sushi.IconCheck(Panel, 'Interface/Icons/ability_bullrush', 'Icon Check')
-icon:SetPoint('TOPLEFT', color, 'TOPRIGHT', 5, 0)
-
--- Edits
-local boxEdit = Sushi.BoxEdit(Panel, 'Box Edit', 'Some user text')
-boxEdit:SetPoint('TOPLEFT', 20, -131)
-boxEdit:SetCall('OnInput', function(boxEdit, value)
-	print('Box edit changed value to ' .. value)
-end)
-
-local dark = Sushi.DarkEdit(Panel, 'More user text')
-dark:SetPoint('LEFT', boxEdit, 'RIGHT', 10, 2)
-dark:SetLabel('Dark Edits')
-
-local dark2 = Sushi.DarkEdit(Panel, 5, '%s%')
-dark2:SetPoint('LEFT', dark, 'RIGHT')
-
-local dark3 = Sushi.DarkEdit(Panel, 3, '-%s')
-dark3:SetPoint('LEFT', dark2, 'RIGHT', 15, 0)
-
-local dark4 = Sushi.DarkEdit(Panel, 20, '[%s]')
-dark4:SetPoint('LEFT', dark3, 'RIGHT', 5, 0)
-dark4:SetEnabled(false)
-
--- Inputs
-local slider = Sushi.Slider(Panel, 'Slider', 30)
-slider:SetPoint('TOPLEFT', 20, -186)
-slider:SetRange(0, 100, 'None')
-
-local choice = Sushi.DropChoice(Panel, 'Dropdown Choice', 2)
-choice:AddChoices{ {key = 1, text = 'Hi'}, {key = 2, text = 'Hey'}, {key = 3, text = 'Hello'} }
-choice:SetPoint('TOPLEFT', slider, 'TOPRIGHT', 10, -2)
-
--- Groups
-local group = Sushi.Group(Panel)
-group:SetPoint('TOPLEFT', 20, -231)
-group:SetChildren(function()
-	for i = 1, 12 do
-		group:Add('HelpButton').left = 0
-		group:Add('HelpButton').left = 0
-		group:AddBreak()
+-- Each menu entry is a DropButton. Rebuild the menu with the current selection.
+local quality = 'Rare'
+local filter = Sushi.RedButton(gallery, 'Minimum quality: ' .. quality)
+filter:SetPoint('LEFT', port, 'RIGHT', 24, 0)
+filter:SetCall('OnClick', function(button)
+	local menu = Sushi.Dropdown:Toggle(button)
+	if menu then
+		menu:SetPoint('TOPLEFT', button, 'BOTTOMLEFT', 0, -4)
+		menu:SetChildren(function(group)
+			group:Add('DropButton', {text = 'Minimum quality', isTitle = true})
+			for _, name in ipairs({'Common', 'Uncommon', 'Rare', 'Epic'}) do
+				group:Add('DropButton', {
+					text = name, checked = name == quality,
+					func = function()
+						quality = name
+						button:SetText('Minimum quality: ' .. name)
+					end,
+				})
+			end
+		end)
 	end
 end)
 
-local expand2 = Sushi.ExpandHeader(group, 'Expandable Header')
-expand2:SetPoint('TOPLEFT', group, 'BOTTOMLEFT', 0, -5)
-expand2:SetChecked(true)
 
-local header1 = Sushi.Header(group, 'This is a parent-resized header')
-header1:SetPoint('TOPLEFT', expand2, 'BOTTOMLEFT', 0, -5)
+-- Inputs ---------------------------------------------------------------------
 
-local header2 = Sushi.Header(group, 'This is not')
-header2:SetPoint('TOPLEFT', header1, 'BOTTOMLEFT', 0, -5)
-header2:SetWidth(100)
+-- Groups rebuild their children on update. Keep the values outside the widgets.
+local values = {
+	name = 'The Wandering Koi', range = 12, budget = 1287530,
+	volume = 65, color = CreateColor(.2, .94, .73),
+	tracking = true, fishing = true, herbs = false,
+}
+local keys = {'M', 'SHIFT-M'}
+local expanded, trackingOpen = true, true
 
-local scroller = Sushi.Scroll(Panel)
-scroller:SetSize(160, 220)
-scroller:SetPoint('TOPLEFT', group, 'TOPRIGHT', 15, 0)
-scroller:SetChildren(function(scroll)
-	for i = 1, 12 do
-		scroll:Add('RedButton', 'Scroll entry #' .. tostring(i))
+local function save(key)
+	return function(_, value)
+		values[key] = value
 	end
-end)
+end
 
-local scrollerShort = Sushi.Scroll(Panel)
-scrollerShort:SetSize(160, 60)
-scrollerShort:SetPoint('TOPLEFT', group, 'TOPRIGHT', 15, -230)
-scrollerShort:SetChildren(function(scroll)
-	scroll:Add('RedButton', 'Fits, so no bar')
-end)
+local inputs = Sushi.ScrollingOptions(gallery, 'Inputs')
+inputs:SetChildren(function(panel)
+	panel:Add('Header', 'Edit boxes', GameFontNormalLarge, true).top = 20
+	panel:Add('BoxEdit', 'Boat name', values.name)
+		:SetTooltip('BoxEdit', 'Press Enter to save your edit or Escape to cancel.')
+		:SetCall('OnInput', save('name'))
 
-local faux = Sushi.FauxScroll(Panel, 3, 27)
-faux:SetPoint('TOPLEFT', scroller, 'TOPRIGHT', 5, 0)
-faux:SetChildren(function()
-	faux:SetNumEntries(5)
+	local range = panel:Add('DarkEdit', values.range, '%s yd')
+	range:SetLabel('Casting range')
+	range:SetTooltip('DarkEdit', 'Only the number is editable. The pattern adds the unit.')
+	range:SetNumeric(true)
+	range:SetKeys {left = 24, top = 18, bottom = 10}
+	range:SetCall('OnInput', save('range'))
 
-	for i = faux:First(), faux:Last() do
-		faux:Add('RedButton', 'Faux scroll entry #' .. tostring(i))
+	panel:Add('Header', 'Bait budget')
+	panel:Add('MoneyEdit', values.budget):SetKeys {left = 18}:SetCall('OnInput', save('budget'))
+
+	panel:Add('Header', 'Sound and color', GameFontNormalLarge, true).top = 18
+	panel:Add('Slider', 'Music volume', values.volume, 0, 100, 1, '%s%')
+		:SetWidth(210):SetCall('OnInput', save('volume'))
+	panel:Add('ColorPicker', 'Map pins', values.color):SetKeys {top = 12}:SetCall('OnInput', save('color'))
+
+	local section = panel:Add('ExpandHeader', 'Minimap tracking')
+	section:SetExpanded(expanded)
+	section:SetCall('OnInput', function(_, open) expanded = open end)
+
+	if expanded then
+		local tracking = panel:Add('ExpandCheck', 'Gathering')
+		tracking:SetChecked(values.tracking)
+		tracking:SetExpanded(true, trackingOpen)
+		tracking:SetCall('OnInput', save('tracking'))
+		tracking:SetCall('OnExpand', function(_, open) trackingOpen = open end)
+
+		if trackingOpen then
+			local fish = panel:Add('IconCheck', icons .. 'Trade_Fishing', 'Fishing pools', 28, 28)
+			fish.left = 48
+			fish:SetChecked(values.fishing)
+			fish:SetEnabled(values.tracking)
+			fish:SetCall('OnInput', save('fishing'))
+
+			local herbs = panel:Add('Check', 'Herbs')
+			herbs.left = 48
+			herbs:SetChecked(values.herbs)
+			herbs:SetEnabled(values.tracking)
+			herbs:SetCall('OnInput', save('herbs'))
+		end
 	end
-end)
 
-Sushi.Glowbox(header2, 'This is a glow box.', 'TOP', 0,-30)
-
-
--- Options Panels
-local demoKeys = {'CTRL-SHIFT-F10'}
-local cwd = debugstack(1, 1, 0):gsub('\\', '/'):match('(Interface/AddOns/[^%]]-/)Visual%.lua')
-
-local options = Sushi.OptionsGroup(Panel, 'Options Group')
-options:SetSubtitle('Parented to an existing frame if you wish. Remove parent to create your own category.')
-options:SetChildren(function(group)
-	group:Add('RedButton', 'Say Hello')
-	group:Add('Check', 'A demo check')
-
-	local choice = group:Add('DropChoice', 'A demo choice', 1)
-	choice:AddChoices{ {key = 1, text = 'First'}, {key = 2, text = 'Second'}, {key = 3, text = 'Third'} }
-	choice:SetCall('OnInput', function(choice, key)
-		print('Demo choice is now ' .. tostring(key))
-	end)
-
-	local slider = group:Add('Slider', 'A demo slider', 30)
-	slider:SetRange(0, 100, 'None')
-	slider:SetCall('OnInput', function(slider, value)
-		print('Demo slider is now ' .. tostring(value))
-	end)
-
-	group:Add('Header', 'Canvas', GameFontHighlight, true):SetKeys {top = 20, bottom = 8}
-	group:Add('Canvas', {
-		flipbook = cwd .. 'BouncingMaki.tga',
-		columns = 4, rows = 4, fps = 16,
-	}, 64, 64):SetKeys {left = 10}
-
-
-	group:Add('Header', 'Keybindings', GameFontHighlight, true):SetKeys {top = 20, bottom = 8}
-	group:Add('Keybinding', 'TOGGLESHEATH')
-	group:Add('Keybinding', {
-		label = 'Custom demo binding',
-		get = function(slot)
-			return demoKeys[slot]
-		end,
-		set = function(slot, key)
-			demoKeys[slot] = key
-		end,
+	-- A custom binding only writes to our local table.
+	panel:Add('Header', 'Keybinding', GameFontNormalLarge, true).top = 16
+	panel:Add('Keybinding', {
+		label = 'Open fishing map',
+		get = function(slot) return keys[slot] end,
+		set = function(slot, key) keys[slot] = key end,
 	})
 end)
 
-local cards = {
-	{'Salmon Nigiri', 'Fresh salmon over rice.', function(art)
-		art:SetSize(74, 64)
-		art:Rect(20, 27, 20, 15, nil, .95, .94, .84)
-		art:Circle(9, 27, 43, 15, .95, .94, .84)
-		art:Circle(43, 27, 9, 15, .95, .94, .84)
-		art:Rect(13, 19, 13, 29, nil, 1, .56, .36)
 
-		for i = 0, 3 do
-			art:Rect(19 + i * 10, 19, 53 - i * 10, 29, -25, 1, .86, .7)
-		end
-	end, true},
-	{'Eel Maki', 'Conger eel and cucumber wrapped in nori.', function(art)
-		art:SetSize(74, 64)
-		art:Circle(12, 7, 12, 7, .24, .42, .31)
-		art:Circle(17, 12, 17, 12, .95, .94, .84)
-		art:Rect(28, 23, 28, 23, 15, .85, .28, .36)
-		art:Rect(38, 27, 29, 25, 15, .62, .86, .42)
-	end},
-	{'Tamago Nigiri', 'Sweet Japanese omelette.', function(art)
-		art:SetSize(74, 64)
-		art:Rect(20, 27, 20, 15, nil, .95, .94, .84)
-		art:Circle(9, 27, 43, 15, .95, .94, .84)
-		art:Circle(43, 27, 9, 15, .95, .94, .84)
-		art:Rect(13, 19, 13, 27, nil, 1, .83, .28)
-		art:Rect(13, 23, 13, 39, nil, 1, .95, .55)
-		art:Rect(32, 19, 32, 15, nil, .24, .42, .31)
-	end},
+-- Cards and Canvas -----------------------------------------------------------
+
+-- Shape coordinates are insets from the left, top, right and bottom edges.
+local function float(art)
+	art:Circle(2, 60, 2, 2, .16, .72, .68)
+	art:Circle(7, 63, 7, 5, .04, .2, .24)
+	art:Rect(46, 8, 46, 56, nil, 1, .84, .55)
+	art:Rect(46, 8, 46, 76, nil, 1, .32, .2)
+	art:Circle(26, 28, 26, 24, 1, .36, .2)
+	art:Rect(26, 46, 26, 42, nil, 1, .95, .8)
+	art:Circle(37, 34, 49, 56, 1, .8, .6)
+end
+
+local function skill(art)
+	art:Rect(0, 0, 0, 0, nil, .04, .12, .14)
+	art:Rect(0, 0, 247, 0, nil, .28, .88, .72)
+	art:Texture(icons .. 'Trade_Fishing', 18, 16, 188, 16)
+	art:Text('Fishing', 80, 12, GameFontNormalLarge)
+	art:Text('225 / 300', 80, 34, GameFontHighlight)
+	art:Rect(80, 54, 16, 15, nil, .1, .25, .26)
+	art:Rect(80, 54, 54, 15, nil, .24, .84, .68)
+end
+
+local schools = {
+	{name = 'Frost', text = 'Slow your foes.', icon = 'Spell_Frost_FrostBolt02', checked = true},
+	{name = 'Fire', text = 'Ignite your foes.', icon = 'Spell_Fire_FlameBolt'},
 }
 
-Sushi.ScrollingOptions(Panel, 'Scrolling Options'):SetChildren(function(group)
-	group:Add('Header', 'Header with GameFontNormalLarge', 'GameFontNormalLarge'):SetKeys {top = 30, bottom = 20}
-	group:Add('RedButton', 'Say Hello')
-	group:Add('Check', 'A demo check')
+-- Find the sample texture next to this file, even when Sushi is embedded.
+local folder = debugstack(1, 1, 0):gsub('\\', '/'):match('(Interface/AddOns/.-/)Visual%.lua')
 
-	local choice = group:Add('DropChoice', 'A demo choice', 1)
-	choice:AddChoices{ {key = 1, text = 'First'}, {key = 2, text = 'Second'}, {key = 3, text = 'Third'} }
-	choice:SetCall('OnInput', function(choice, key)
-		print('Demo choice is now ' .. tostring(key))
+local artwork = Sushi.ScrollingOptions(gallery, 'Cards and Canvas')
+artwork:SetChildren(function(panel)
+	panel:Add('Header', 'Canvas', GameFontNormalLarge, true).top = 20
+	local row = panel:Add('Group')
+	row:SetFlow('HORIZONTAL', 'BOTH')
+	row:SetChildren(function(group)
+		group:Add('Canvas', float, 96, 96).left = 12
+		group:Add('Canvas', skill, 250, 76):SetKeys {left = 20, top = 10}
 	end)
 
-	local slider = group:Add('Slider', 'A demo slider', 30)
-	slider:SetRange(0, 100, 'None')
-	slider:SetCall('OnInput', function(slider, value)
-		print('Demo slider is now ' .. tostring(value))
-	end)
-
-	group:Add('Header', 'Horizontal Cards', 'GameFontNormalLarge'):SetKeys {top = 30, bottom = 20}
-	
-	for i, card in ipairs(cards) do
-		group:Add('Card', card[1], card[2], card[3], 'HORIZONTAL')
+	if folder then
+		panel:Add('Header', 'Animated Canvas', GameFontNormalLarge, true).top = 16
+		panel:Add('Canvas', {
+			flipbook = folder .. 'BouncingMaki.tga',
+			columns = 4, rows = 4, fps = 16,
+		}, 72, 72).left = 12
 	end
 
-	group:Add('Header', 'Vertical Card Checks', 'GameFontNormalLarge'):SetKeys {top = 30, bottom = 20}
-	
-	local set = group:Add('Group')
-	set:SetKeys {left = 10, bottom = 20}
-	set:SetBackdrop {atlas='options_frame_child', padding={top=3,bottom=3,right=3,left=3}}
-	set:SetFlow('HORIZONTAL', 'BOTH')
-	set:SetChildren(function(set)
-		for i, card in ipairs(cards) do
-			set:Add('CardCheck', card[1], card[2], card[3], 'VERTICAL', card[4])
-				:SetCall('OnInput', function(_, value)
-					card[4] = value
-				end)
+	panel:Add('Header', 'Card', GameFontNormalLarge, true).top = 16
+	panel:Add('Card', 'Hearthstone', 'Return to the inn you call home.', icons .. 'INV_Misc_Rune_01', 'HORIZONTAL')
+		:SetCall('OnClick', function()
+			Sushi.Popup {text = 'There is no place like home.', item = 6948, button1 = OKAY}
+		end)
+
+	panel:Add('Header', 'CardCheck', GameFontNormalLarge, true):SetKeys {top = 16, bottom = 16}
+	local cards = panel:Add('Group')
+	cards.left = 20
+	cards:SetFlow('HORIZONTAL', 'BOTH')
+	cards:SetBackdrop {template = 'TooltipBackdropTemplate', padding = {left = 6, top = 6, right = 6, bottom = 6}}
+	cards:SetChildren(function(group)
+		for _, school in ipairs(schools) do
+			group:Add('CardCheck', school.name, school.text, icons .. school.icon, 'VERTICAL', school.checked)
+				:SetCall('OnInput', function(_, checked) school.checked = checked end)
+		end
+	end)
+end)
+
+
+-- Scroll and FauxScroll ------------------------------------------------------
+
+local zones = {'Moonglade', 'Winterspring', 'Felwood', 'Ashenvale', 'Darkshore', 'Desolace', 'Feralas', 'Tanaris'}
+local favorites = {Moonglade = true, Felwood = true}
+
+local lists = Sushi.OptionsGroup(gallery, 'Lists')
+lists:SetSubtitle('Two views of the same favorites. Check a zone in either list.')
+
+local function addZone(group, name)
+	local check = group:Add('Check', name)
+	check:SetChecked(favorites[name])
+	check:SetCall('OnInput', function(_, checked)
+		favorites[name] = checked
+	end)
+end
+
+lists:SetChildren(function(panel)
+	panel:Add('Header', 'Scroll  -  All rows are created together.', GameFontNormalLarge, true)
+	local scroll = panel:Add('Scroll')
+	scroll:SetKeys {left = 12, top = 10}
+	scroll:SetSize(220, 136)
+	scroll:SetChildren(function(group)
+		for _, name in ipairs(zones) do
+			addZone(group, name)
+		end
+	end)
+
+	panel:Add('Header', 'FauxScroll  -  Only visible rows are created.', GameFontNormalLarge, true).top = 24
+	local faux = panel:Add('FauxScroll', 4, 34)
+	faux:SetKeys {left = 12, top = 10}
+	faux:SetWidth(220)
+	faux:SetChildren(function(group)
+		group:SetNumEntries(#zones)
+		for i = group:First(), group:Last() do
+			addZone(group, zones[i])
 		end
 	end)
 end)

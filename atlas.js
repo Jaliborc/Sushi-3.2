@@ -53,7 +53,7 @@ const pointers = new Map()
 let moved = false
 let family = null
 let edgeFilter = 'inheritance'
-let galleryMode = false
+let galleryMode = !gallery.hidden
 let selected
 let currentTab = 'docs'
 let matches = []
@@ -265,6 +265,7 @@ function bindViewModes() {
       search.setAttribute('aria-controls', 'search-results')
       search.setAttribute('aria-expanded', 'false')
       search.setAttribute('aria-autocomplete', 'list')
+      if (camera.fitted) fitGraph()
     }
   })
 }

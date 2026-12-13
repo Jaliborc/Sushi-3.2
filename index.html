@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./styles.css?v=3">
   <script defer data-manual src="./vendor/prism/prism-core.js"></script>
   <script defer src="./vendor/prism/prism-lua.js"></script>
-  <script type="module" src="./atlas.js?v=3"></script>
+  <script type="module" src="./atlas.js?v=4"></script>
 </head>
 <body>
   <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -64,22 +64,22 @@
           <div class="search">
             <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
             <label for="class-search" class="sr-only">Find a class</label>
-            <input id="class-search" placeholder="Find a class…" type="search" autocomplete="off" aria-controls="search-results" aria-expanded="false" role="combobox" aria-autocomplete="list">
+            <input id="class-search" placeholder="Find a class…" type="search" autocomplete="off">
             <kbd aria-hidden="true">/</kbd>
             <div id="search-results" role="listbox" hidden></div>
           </div>
-          <div class="edge-filters" role="group" aria-label="Show relationships">
+          <div class="edge-filters" role="group" aria-label="Show relationships" hidden>
             <button type="button" data-filter="all" aria-pressed="false">All<span class="wide-label"> links</span></button>
             <button type="button" data-filter="inheritance" aria-pressed="true"><i class="line-sample" aria-hidden="true"></i> Inherits</button>
             <button type="button" data-filter="composition" aria-pressed="false"><i class="line-sample dashed" aria-hidden="true"></i> Uses</button>
           </div>
           <div class="view-modes" role="group" aria-label="Class view">
-            <button type="button" data-view="map" aria-controls="viewport" aria-pressed="true">Map</button>
-            <button type="button" data-view="gallery" aria-controls="gallery" aria-pressed="false">Gallery</button>
+            <button type="button" data-view="gallery" aria-controls="gallery" aria-pressed="true">Gallery</button>
+            <button type="button" data-view="map" aria-controls="viewport" aria-pressed="false">Map</button>
           </div>
         </div>
 
-        <div id="viewport" class="viewport" tabindex="0" aria-label="Interactive class graph. Drag to pan, scroll to zoom, or use the arrow keys and plus or minus.">
+        <div id="viewport" class="viewport" tabindex="0" aria-label="Interactive class graph. Drag to pan, scroll to zoom, or use the arrow keys and plus or minus." hidden>
           <div id="world" class="world">
             <svg id="edges" class="edge-layer" width="1194" height="628" viewBox="0 0 1194 628" aria-label="Class relationships">
               <defs>
@@ -101,8 +101,8 @@
           </div>
         </div>
 
-        <div id="families" class="families" role="group" aria-label="Highlight a class family"></div>
-        <div id="gallery" class="gallery" role="region" aria-label="Class gallery" tabindex="0" hidden>
+        <div id="families" class="families" role="group" aria-label="Highlight a class family" hidden></div>
+        <div id="gallery" class="gallery" role="region" aria-label="Class gallery" tabindex="0">
           <div id="gallery-grid" class="gallery-grid"></div>
           <p id="gallery-empty" class="gallery-empty" hidden></p>
         </div>

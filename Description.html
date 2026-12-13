@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Sushi — CurseForge preview</title>
+	<style>
+		html { background: #101012; color-scheme: dark; }
+		body {
+			max-width: 836px;
+			margin: 24px auto;
+			padding: 24px;
+			background: #1a1a1d;
+			color: #dddde0;
+			font: 16px/1.5 Inter, "Segoe UI", Arial, sans-serif;
+		}
+		p { margin: 0 0 16px; }
+		p:last-child { margin-bottom: 0; }
+		strong { color: #fff; }
+		a { color: #ff784d; }
+		a:hover { color: #ffab8e; }
+		img { max-width: 100%; height: auto; vertical-align: middle; }
+		@media (max-width: 884px) {
+			body { margin: 0; padding: 16px; }
+		}
+	</style>
+</head>
+<body>
+	<p><img src="https://cdn.jsdelivr.net/gh/Jaliborc/Sushi-3.2@gh-pages/preview/3.3/fishing-guide-westfall.webp" alt="Fishing Guide with a fishing skill bar, home port selector and catch alerts" style="width: 100%;"></p>
+	<p>
+		<a href="https://www.patreon.com/jaliborc"><img src="https://jaliborc.com/media/addons/buttons/patreon-gray.svg" alt="Patreon" width="158" height="45"></a>&nbsp;
+		<a href="https://www.paypal.me/jaliborc"><img src="https://jaliborc.com/media/addons/buttons/paypal-gray.svg" alt="PayPal" width="103" height="45"></a>&nbsp;
+		<a href="https://bit.ly/discord-jaliborc"><img src="https://jaliborc.com/media/addons/buttons/discord-gray.svg" alt="Discord" width="139" height="45"></a>
+	</p>
+
+	<p>
+		<strong>Sushi</strong> brings a React-like, declarative approach to building World of Warcraft interfaces.
+		You describe which widgets to show based on your addon's current state.
+		When a <a href="https://jaliborc.github.io/Sushi-3.2/#Group">Group</a> updates, Sushi handles creating, recycling and positioning those widgets for you.
+	</p>
+
+	<p>
+		Want to show the mana warning only to healers? Just wrap that row in an <code>if</code> statement.
+		Sushi closes the gap for everyone else, and <a href="https://jaliborc.github.io/Sushi-3.2/#ScrollingOptions">Scroll</a> adds a scrollbar only when the page needs one.
+	</p>
+
+	<p>Browse the <a href="https://jaliborc.github.io/Sushi-3.2/">Sushi documentation</a> to see each widget in game and find Lua examples you can use in your own addon.</p>
+
+	<p><img src="https://cdn.jsdelivr.net/gh/Jaliborc/Sushi-3.2@gh-pages/preview/3.3/dungeon-companion-westfall.webp" alt="Dungeon Companion showing ready checks and keybindings in the WoW Settings window" style="width: 100%;"></p>
+	<p style="text-align: center; color: #888; font-size: 0.75em;">A Dungeon Companion, built with <a href="https://jaliborc.github.io/Sushi-3.2/#ScrollingOptions">ScrollingOptions</a></p>
+
+	<p>Sushi requires <a href="https://www.wowace.com/projects/libstub">LibStub</a> and <a href="https://github.com/Jaliborc/Poncho-2.0">Poncho-2.0</a>. If you use Sushi in your addon, please list it as a dependency on CurseForge. It's a big help!</p>
+</body>
+</html>

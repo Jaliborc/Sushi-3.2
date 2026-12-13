@@ -50,15 +50,32 @@ const frameTypePages = {
 
 const camera = { x: 0, y: 0, scale: 1, fitted: true }
 const pointers = new Map()
+const viewPreferenceKey = 'sushi.class-view'
+const filterPreferenceKey = 'sushi.relationship-filter'
 let moved = false
 let family = null
-let edgeFilter = 'inheritance'
-let galleryMode = !gallery.hidden
+let preferredEdgeFilter = readPreference(filterPreferenceKey, ['all', 'inheritance', 'composition'], 'inheritance')
+let edgeFilter = preferredEdgeFilter
+let galleryMode
 let selected
 let currentTab = 'docs'
 let matches = []
 let activeResult = -1
 let size
+
+function readPreference(key, options, fallback) {
+  try {
+    const value = localStorage.getItem(key)
+    if (options.includes(value)) return value
+  } catch {}
+  return fallback
+}
+
+function savePreference(key, value) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {}
+}
 
 function svg(tag, attributes = {}) {
   const element = document.createElementNS(svgNS, tag)
@@ -244,29 +261,36 @@ function openGalleryClass(id, focusCard = false) {
   }
 }
 
+function setView(view) {
+  galleryMode = view === 'gallery'
+  for (const option of viewModes.children) {
+    option.setAttribute('aria-pressed', String(option.dataset.view === view))
+  }
+  viewport.hidden = filterBar.hidden = familyBar.hidden = galleryMode
+  gallery.hidden = !galleryMode
+  closeSearch()
+  if (galleryMode) {
+    for (const attribute of ['role', 'aria-controls', 'aria-expanded', 'aria-autocomplete']) {
+      search.removeAttribute(attribute)
+    }
+  } else {
+    search.setAttribute('role', 'combobox')
+    search.setAttribute('aria-controls', 'search-results')
+    search.setAttribute('aria-expanded', 'false')
+    search.setAttribute('aria-autocomplete', 'list')
+  }
+}
+
 function bindViewModes() {
+  setView(readPreference(viewPreferenceKey, ['gallery', 'map'], 'gallery'))
   viewModes.addEventListener('click', event => {
     const button = event.target.closest('[data-view]')
     if (!button || button.getAttribute('aria-pressed') === 'true') return
-    galleryMode = button.dataset.view === 'gallery'
-    for (const option of viewModes.children) {
-      option.setAttribute('aria-pressed', String(option === button))
-    }
-    viewport.hidden = filterBar.hidden = familyBar.hidden = galleryMode
-    gallery.hidden = !galleryMode
-    closeSearch()
-    if (galleryMode) {
-      for (const attribute of ['role', 'aria-controls', 'aria-expanded', 'aria-autocomplete']) {
-        search.removeAttribute(attribute)
-      }
-      updateGallery()
-    } else {
-      search.setAttribute('role', 'combobox')
-      search.setAttribute('aria-controls', 'search-results')
-      search.setAttribute('aria-expanded', 'false')
-      search.setAttribute('aria-autocomplete', 'list')
-      if (camera.fitted) fitGraph()
-    }
+    const view = button.dataset.view
+    setView(view)
+    savePreference(viewPreferenceKey, view)
+    if (galleryMode) updateGallery()
+    else if (camera.fitted) fitGraph()
   })
 }
 
@@ -636,7 +660,8 @@ function bindGraph() {
   filterBar.addEventListener('click', event => {
     const button = event.target.closest('[data-filter]')
     if (!button) return
-    edgeFilter = button.dataset.filter
+    edgeFilter = preferredEdgeFilter = button.dataset.filter
+    savePreference(filterPreferenceKey, preferredEdgeFilter)
     updateGraph()
   })
 
@@ -772,7 +797,7 @@ function loadVersion(nextVersion) {
   world.style.width = plotWidth + 'px'
   world.style.height = plotHeight + 'px'
   family = null
-  edgeFilter = 'inheritance'
+  edgeFilter = preferredEdgeFilter
   search.value = ''
   closeSearch()
 

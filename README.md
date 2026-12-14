@@ -1,4 +1,4 @@
-![](https://cdn.jsdelivr.net/gh/Jaliborc/Sushi-3.2@gh-pages/preview/3.3/fishing-guide-westfall.webp)
+![](https://cdn.jsdelivr.net/gh/Jaliborc/Sushi-3.2@web/preview/3.3/fishing-guide-westfall.webp)
 [![News](http://img.shields.io/badge/news-patreon-ff424d)](https://www.patreon.com/jaliborc)
 [![Donate](http://img.shields.io/badge/donate-paypal-0079C1)](https://www.paypal.me/jaliborc)
 [![Community](http://img.shields.io/badge/community-discord-5865F2)](https://bit.ly/discord-jaliborc)
@@ -52,7 +52,7 @@ Each time Sushi renders the panel, it runs the function you passed to `SetChildr
 
 You don't need to worry about positioning or managing frame states.
 
-![](https://cdn.jsdelivr.net/gh/Jaliborc/Sushi-3.2@gh-pages/preview/3.3/dungeon-companion-westfall.webp)
+![](https://cdn.jsdelivr.net/gh/Jaliborc/Sushi-3.2@web/preview/3.3/dungeon-companion-westfall.webp)
 
 ## :warning: Reminder
 

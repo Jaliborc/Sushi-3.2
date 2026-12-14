@@ -282,7 +282,7 @@ function setView(view) {
 }
 
 function bindViewModes() {
-  setView(readPreference(viewPreferenceKey, ['gallery', 'map'], 'gallery'))
+  setView(readPreference(viewPreferenceKey, ['map', 'gallery'], 'map'))
   viewModes.addEventListener('click', event => {
     const button = event.target.closest('[data-view]')
     if (!button || button.getAttribute('aria-pressed') === 'true') return

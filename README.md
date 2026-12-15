@@ -31,7 +31,7 @@ end)
 
 The third argument, `'ratchet'`, selects the initial port. When the player chooses **Booty Bay**, the dropdown displays that name and passes `'bay'` to `OnInput`. You can store the key in your addon settings even if you translate the display text.
 
-Use `SetCall` to register a callback. You can register several callbacks for the same event. When you're done with the widget, call `port:Release()` to clear its callbacks and return it to a shared pool for reuse.
+Use `SetCall` to register a callback; you can register several callbacks for the same event.  Lower-case properties (e.g. `.left = 5`) are safe to set: when you're done with a frame, calling `port:Release()` wipes those properties along with its callbacks and returns the widget to a shared pool for reuse.
 
 ## Building a Settings Panel
 [Group](https://jaliborc.github.io/Sushi-3.2/#Group) is a powerfull class that automatically manages and arranges different frames.  

@@ -4,7 +4,7 @@
 [![Community](http://img.shields.io/badge/community-discord-5865F2)](https://bit.ly/discord-jaliborc)
 
 # Sushi-3.3 :sushi:
-Sushi is an object-oriented UI library for World of Warcraft addons. Use it to build anything from a single dropdown to a scrolling settings panel. Its widgets support familiar Blizzard methods like `SetPoint` and `SetWidth`, and groups can lay out their children automatically.
+Sushi brings a React-like, declarative approach to building World of Warcraft interfaces. You describe which widgets to show based on your addon's current state. Whenever a [Group](https://jaliborc.github.io/Sushi-3.2/#Group) updates, Sushi creates, recycles and positions those widgets for you.
 
 **[Explore the Sushi documentation](https://jaliborc.github.io/Sushi-3.2/)** to see the widgets in game, browse the class hierarchy, and find methods, callbacks and Lua examples.
 

@@ -1,7 +1,5 @@
 -- Feel free to use this file or copy and adapt any of these examples for your own addons!
 
-if not WoWUnit or WoWUnit:HasGroup('Sushi-3.3') then return end
-
 local Sushi = LibStub('Sushi-3.3')
 local icons = 'Interface/Icons/'
 

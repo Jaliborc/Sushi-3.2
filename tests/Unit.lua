@@ -37,6 +37,48 @@ function Tests:CallableReset()
 	AreEqual(f.Static, 3)
 end
 
+function Tests:PopupCanAccept()
+	local accepted, blocked
+	local popup = Sushi.Popup {
+		text = 'Name', editBox = '', button1 = OKAY,
+		CanAccept = function(_, text) return not blocked and strlenutf8(text) >= 3 end,
+		OnAccept = function(_, text) accepted = text end
+	}
+
+	IsFalse(popup.acceptButton:IsEnabled())
+	popup.textInput:SetText('ab')
+	popup.textInput:OnEnterPressed()
+	AreEqual(accepted, nil)
+	popup.textInput:SetText('abc')
+	IsTrue(popup.acceptButton:IsEnabled())
+	blocked = true
+	popup:Accept()
+	IsFalse(popup.acceptButton:IsEnabled())
+	blocked = false
+	popup:UpdateAccept()
+	IsTrue(popup.acceptButton:IsEnabled())
+	popup:Accept()
+	AreEqual(accepted, 'abc')
+end
+
+function Tests:MoneyEditCalls()
+	local text, input, updated
+	local money = Sushi.MoneyEdit(UIParent, 0)
+	money:SetCall('OnText', function(_, value) text = value end)
+	money:SetCall('OnInput', function(_, value) input = value end)
+	money:SetCall('OnUpdate', function() updated = true end)
+	money.Gold:SetNumber(1)
+	money.Silver:SetNumber(2)
+	money.Copper:SetNumber(3)
+	AreEqual(text, 10203)
+	AreEqual(input, nil)
+	AreEqual(updated, nil)
+	money:OnEnterPressed(money.Copper)
+	AreEqual(input, 10203)
+	IsTrue(updated)
+	money:Release()
+end
+
 function Tests:GroupAdd()
 	local group = Sushi.Group()
 	group:Add('HelpButton')

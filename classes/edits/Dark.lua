@@ -39,7 +39,6 @@ function Dark:Construct()
 
   f:SetHeight(18)
   f:SetJustifyH('CENTER')
-  f:SetScript('OnTextChanged', f.OnTextChanged)
   f:SetScript('OnEditFocusLost', EditBox_ClearHighlight)
 
   f.Label:SetPoint('BOTTOMLEFT', f, 'TOPLEFT', 5, 0)
@@ -67,6 +66,7 @@ function Dark:OnLeave()
 end
 
 function Dark:OnTextChanged()
+  self:Super(Dark):OnTextChanged()
   self.Ruler:SetFontObject(self:GetFontObject())
   self.Ruler:SetText(self:GetText())
   self:SetWidth(min(self.Ruler:GetStringWidth() + self.WidthOff, self.MaxWidth))

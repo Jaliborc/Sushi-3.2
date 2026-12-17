@@ -29,6 +29,10 @@ function MoneyEdit:Construct()
 	local silver = f:CreateBox('Silver', SILVER_AMOUNT_SYMBOL, gold)
 	local copper = f:CreateBox('Copper', COPPER_AMOUNT_SYMBOL, silver)
 
+	gold:HookScript('OnTextChanged', function() f:OnTextChanged() end)
+	silver:HookScript('OnTextChanged', function() f:OnTextChanged() end)
+	copper:HookScript('OnTextChanged', function() f:OnTextChanged() end)
+
 	gold.Next, silver.Next, copper.Next = silver, copper, gold
 	gold.Previous, silver.Previous, copper.Previous = copper, gold, silver
 	f.Gold, f.Silver, f.Copper = gold, silver, copper
@@ -105,12 +109,15 @@ function MoneyEdit:OnTabPressed(box)
 	next:HighlightText()
 end
 
+function MoneyEdit:OnTextChanged()
+	self:FireCalls('OnText', self:GetValue())
+end
+
 function MoneyEdit:OnEnterPressed(box)
 	box:ClearFocus()
 
-	local value = self:GetInput()
+	local value = self:GetValue()
 	self:SetValue(value)
-	self:FireCalls('OnText', value)
 	self:FireCalls('OnInput', value)
 	self:FireCalls('OnUpdate')
 end

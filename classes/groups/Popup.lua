@@ -140,7 +140,7 @@ function Popup:New(input)
 
 	local f = self:Super(Popup):New(UIParent)
 	f.id, f.edit, f.money, f.item, f.stackCount, f.sound = id, info.editBox, info.moneyInput or info.money, info.item, info.stackCount, info.close
-	f.button1, f.button2, f.moneyInput, f.hideOnEscape = info.button1, info.button2, info.moneyInput, f.hideOnEscape
+	f.button1, f.button2, f.moneyInput, f.hideOnEscape, f.canAccept = info.button1, info.button2, info.moneyInput, f.hideOnEscape, info.CanAccept
 	f.text = (info.text or '') .. (not f.moneyInput and f.money and ('|n'..GetMoneyString(f.money, true)) or '')
 
 	f:SetBackdrop{template = 'DialogBorderDarkTemplate', padding = {top = 10, bottom = 10}}
@@ -182,10 +182,16 @@ function Popup:Populate()
 																		 :SetCall('OnInput', function() self:Accept() end)
 	end
 
+	if self.canAccept then
+		if self.textInput then self.textInput:SetCall('OnText', function() self:UpdateAccepted() end) end
+		if self.moneyEdit then self.moneyEdit:SetCall('OnText', function() self:UpdateAccepted() end) end
+	end
+
 	if self.button1 or self.button2 then
 		local buttons = self:Add('Group', function(group)
 			if self.button1 then
-				group:Add('RedButton', self.button1):SetSize(118, 20):SetCall('OnClick', function() self:Accept() end).right = 0
+				self.accept = group:Add('RedButton', self.button1):SetSize(118, 20):SetCall('OnClick', function() self:Accept() end):SetKeys{right = 0}
+				self:UpdateAccepted()
 			end
 
 			if self.button2 then
@@ -241,9 +247,11 @@ function Popup:AddItem(item, count)
 	end
 end
 
+
+--[[ Actions ]]--
+
 function Popup:Accept()
-	self.edit = self.textInput and self.textInput:GetText()
-	self.money = self.moneyEdit and self.moneyEdit:GetCopper() or self.money
+	self.edit, self.money = self:GetInput()
 	self:FireCalls('OnAccept', self.edit or self.money)
 	self:Release()
 end
@@ -262,6 +270,20 @@ function Popup:Release(reason)
 		self:Organize()
 		self:Hide()
 	end
+end
+
+function Popup:UpdateAccepted()
+	if self.accept then
+		local text, money = self:GetInput()
+		local enabled = not self.canAccept or self:canAccept(text or money)
+
+		self.accept:SetEnabled(enabled)
+	end
+end
+
+function Popup:GetInput()
+	return self.textInput and self.textInput:GetText(),
+	       self.moneyEdit and self.moneyEdit:GetCopper() or self.money
 end
 
 

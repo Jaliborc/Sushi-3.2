@@ -4,7 +4,7 @@
 [![Community](http://img.shields.io/badge/community-discord-5865F2)](https://bit.ly/discord-jaliborc)
 
 # Sushi-3.3 :sushi:
-Sushi is an object-oriented UI library for World of Warcraft addons. Use it to build anything from a single dropdown to a scrolling settings panel. Its widgets support familiar Blizzard methods like `SetPoint` and `SetWidth`, and groups can lay out their children automatically.
+Sushi brings a React-like, declarative approach to building World of Warcraft interfaces. You describe which widgets to show based on your addon's current state. Whenever a [Group](https://jaliborc.github.io/Sushi-3.2/#Group) updates, Sushi creates, recycles and positions those widgets for you.
 
 **[Explore the Sushi documentation](https://jaliborc.github.io/Sushi-3.2/)** to see the widgets in game, browse the class hierarchy, and find methods, callbacks and Lua examples.
 
@@ -31,7 +31,7 @@ end)
 
 The third argument, `'ratchet'`, selects the initial port. When the player chooses **Booty Bay**, the dropdown displays that name and passes `'bay'` to `OnInput`. You can store the key in your addon settings even if you translate the display text.
 
-Use `SetCall` to register a callback. You can register several callbacks for the same event. When you're done with the widget, call `port:Release()` to clear its callbacks and return it to a shared pool for reuse.
+Use `SetCall` to register a callback; you can register several callbacks for the same event.  Lower-case properties (e.g. `.left = 5`) are safe to set: when you're done with a frame, calling `port:Release()` wipes those properties along with its callbacks and returns the widget to a shared pool for reuse.
 
 ## Building a Settings Panel
 [Group](https://jaliborc.github.io/Sushi-3.2/#Group) is a powerfull class that automatically manages and arranges different frames.  
